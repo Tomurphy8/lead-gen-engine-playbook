@@ -1,9 +1,8 @@
 # 02 Why not just Apollo or Findymail
 
 Most teams start with one tool. Apollo gives you a company database, a people database and email reveals in one
-login. Findymail gives you some of the best published email coverage for a known name and domain. Both are good
-tools, and both sit inside this engine. This doc compares each one alone with the engine, shows the cost math,
-and says where each tool still earns its place.
+login. Findymail had the highest coverage in most published tests for a known name and domain. The engine uses
+both, each as one layer.
 
 All prices were read on 25 October 2026 unless a line gives another date. Check the vendor page before you buy.
 
@@ -14,12 +13,12 @@ All prices were read on 25 October 2026 unless a line gives another date. Check 
 | Where it starts | A segment: tags, size, country | A known full name and a domain | A segment, a written ICP, a seed customer, a register, a job board or a feed |
 | Company coverage | One database. In one operator's test, 12% of companies under payments tags and 2.5% under crypto tags gave a verified lead (Oct 2026) | None. You bring the company list | Every layer in doc 03. Hiring-signal companies gave a verified lead 36% of the time in the same test |
 | People | Names, titles, seniority. Free search masks last names ("Gi***t") | None. You bring full names | Apollo free search, team pages, officer registers, paid people search for gaps |
-| Email coverage (published tests) | 68.1% coverage, 91.3% accuracy, 6.5% false positives (Anymail Finder test, 23 Jun 2026, 5,000 contacts; Anymail Finder sells a competing finder). 71.5% live-verified (OrbiSearch, 8 Aug 2026, 288 contacts) | 70.9% coverage, 95.6% accuracy (same Anymail Finder test). Best coverage in most published tests | Free steps first (one operator measured about 27% of named buyers verified on pattern guesses alone), then paid finders on the rest. Coverage depends on how many full names you hold (worked example below) |
+| Email coverage (published tests) | 68.1% coverage, 91.3% accuracy, 6.5% false positives (Anymail Finder test, 23 Jun 2026, 5,000 contacts; Anymail Finder sells a competing finder). 71.5% live-verified (OrbiSearch, 8 Aug 2026, 288 contacts) | 70.9% coverage, 95.6% accuracy (same Anymail Finder test). Highest coverage in most published tests | Free steps first (one operator measured about 27% of named buyers verified on pattern guesses alone), then paid finders on the rest. Coverage depends on how many full names you hold (worked example below) |
 | Cost per verified email | 1 to 2 credits per buyer: $0.026 to $0.052 inside a Basic plan, $0.20 to $0.40 on top-up credits | Charged only on found: about $0.02 at full use of $99 for 5,000; $0.049 on Basic $49 for 1,000 (vendor page, 17 Nov 2026) | Free steps about $0.01 to $0.03 per verified lead; paid steps only on the rows they missed |
 | Catch-all handling | Returns an email status. Verify every address yourself | Vendor reports its own catch-all check and refunds credits when bounces pass 5% (vendor guarantee) | MillionVerifier flags catch-all (about 20% of results, measured). Keep only on a proven pattern or with a second check; send in a separate campaign |
 | Signals | Job postings and funding data, both on credits | None | Hiring (ATS boards), funding (RSS, Form D, Exa), licences (registers), events, tech changes, on-chain, all with a date and a source URL |
 | Freshness | Database refresh cycle; each person row shows `last_refreshed_at` | Real-time lookup and check at the time of the call (vendor reports) | Registers and boards read daily. Every address re-verified within 14 days of send |
-| Lock-in | Monthly credits; top-ups at $0.20 a credit (third-party summaries) | Credits roll over up to 2x the plan (vendor page, 17 Nov 2026) | Each vendor sits behind one connector and one config line. Change the order or drop a vendor in a minute |
+| Lock-in | Monthly credits; top-ups at $0.20 a credit (third-party summaries) | Credits roll over up to 2x the plan (vendor page, 17 Nov 2026) | Each vendor sits behind one connector and one config line. Change the order or drop a vendor with one config edit |
 | Failure mode | Credits run out mid-month: searches and reveals answer HTTP 422 | Rows without a full last name cannot run | A paid step that never runs because its inputs are missing (doc 05 pitfall). The counts per step show it |
 
 ## The cost math
@@ -51,9 +50,9 @@ Assumptions, stated so you can replace them with your own pilot numbers:
 | Engine, free steps + Icypeas Basic | $0.67 pages + $9.75 checks + $19 Icypeas + $1.09 re-checks = $30.51 | 538 | $0.057 |
 | Engine, free steps + Icypeas + Findymail Basic | $30.51 + $49 + $0.27 = $79.78 | 604 | $0.13 |
 
-At this volume, plan floors dominate. Apollo Basic is a fair deal if one database covers your market. The engine's
-gain at 1,000 a month comes from coverage of companies and from catch-all control, more than from price. Add
-Findymail when the rows with full names justify its plan floor.
+At this volume, plan floors set most of the cost. Apollo Basic is a fair deal if one database covers your market.
+At 1,000 a month, the engine gains most on company coverage and catch-all control. Add Findymail when the rows with
+full names justify its plan floor.
 
 ### 5,000 named buyers a month
 
@@ -65,12 +64,12 @@ Findymail when the rows with full names justify its plan floor.
 | Findymail alone, names already held | $99 + $13.83 = $112.83 | 3,368 | $0.034 |
 | Engine, free steps + Icypeas Premium + Findymail Basic | $3.33 + $48.75 + $39 + $5.46 + $49 + $1.35 = $146.89 | 3,020 | $0.049 |
 
-Read the 5,000 row carefully:
+Notes on the 5,000 table:
 
 - Apollo on top-up credits gets expensive fast. A larger plan narrows the gap. Price it before you commit.
 - Findymail alone is the cheapest per verified address when you already hold full names and a company list. Most
-  teams do not: they hold a segment. Getting 5,000 full names a month from Sales Navigator means many capped
-  exports, and LinkedIn's terms ban scraping (doc 04).
+  teams hold a segment. Getting 5,000 full names a month from Sales Navigator means many capped exports, and
+  LinkedIn's terms ban scraping (doc 04).
 - The engine's coverage depends on full names. With a full last name on every row, the engine runs Findymail on
   everything the cheap steps miss, so its coverage is at least Findymail's, and the cheap steps take about 30% of
   rows for about $0.01 each.
@@ -79,10 +78,12 @@ Read the 5,000 row carefully:
 
 - Company sourcing. Apollo alone and Findymail alone need a list. The engine's registers, boards and feeds are free
   and dated. Exa company search costs about $0.022 for 25 companies.
-- Signals. A dated reason in the first line changes reply rates more than a few points of email coverage. Doc 07.
+- Signals. The engine puts a dated reason in each first line. The table does not price its effect on replies.
+  Doc 07.
 - Bounces. A list with 6.5% false positives (the Apollo figure in one competitor-run test) costs sender reputation.
-  The engine re-verifies every address and keeps bounces under 2%.
-- Your time. Apollo alone is one login. The engine is a pipeline you run. Doc 11 shows how agents do the daily work.
+  The engine re-verifies every address within 14 days of send, with a bounce target under 2%.
+- Your time. Apollo alone is one login. You run the engine as a pipeline. Doc 11 shows how agents take on the daily
+  work.
 
 ## Where Apollo sits inside the engine
 

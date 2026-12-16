@@ -1,12 +1,12 @@
 ---
 name: lead-gen-stack
-description: Every company source, people source, email finder, verifier, signal and exclusion layer for B2B outbound, with prices, the waterfall order, a decision table and a coverage check, so a list reaches the whole market. Use for any lead list, list top-up, enrichment, email finder choice, market sizing, "find more leads", "the campaign ran dry", or "should we buy this data tool".
+description: Every company source, people source, email finder, verifier, signal and exclusion layer for B2B outbound, with prices, the waterfall order, a decision table and a coverage check per layer. Use for any lead list, list top-up, enrichment, email finder choice, market sizing, "find more leads", "the campaign ran dry", or "should we buy this data tool".
 ---
 
 # Lead Gen Stack
 
 No single source covers a market. This skill lists each layer, what it reaches, what it costs and the order to run
-it in, then gives the procedure for a list built to full coverage. Prices were read on 25 Oct 2026 unless a line
+it in, then gives the procedure for building a list from every layer. Prices were read on 25 Oct 2026 unless a line
 gives another date; check the vendor page before any purchase. Full detail: `docs/03` to `docs/10` of the
 lead-gen-engine-playbook repo.
 

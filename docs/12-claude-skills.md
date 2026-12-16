@@ -1,8 +1,8 @@
 # 12 Claude skills
 
 A Claude skill is a folder with a `SKILL.md` file that tells Claude Code how to do one repeatable job. Claude loads
-the skill when a request matches its description, then follows the procedure in it. Skills turn the process in this
-repo into something an agent runs the same way every time, and something a smaller model can run cold.
+the skill when a request matches its description, then follows the procedure in it. With a skill, an agent runs
+the process in this repo the same way each time, and a smaller model can run it with no other context.
 
 This repo ships six skill templates in `skills/`. Each one is generic: replace the placeholders, add your own
 segments, prices and house rules, and keep the structure.
@@ -45,7 +45,7 @@ description: What the skill does, then the phrases that should trigger it. Use f
 
 - `name`: lowercase, hyphens, the same as the folder name.
 - `description`: Claude reads this to decide whether to load the skill. Say what the skill does and list the words
-  people use when they need it. This is the line that matters most.
+  people use when they need it.
 - **When to Use**: the situations, in a short list.
 - **Quick Reference**: the tables and commands someone needs mid-task: order, prices with read dates, endpoints,
   thresholds.
@@ -81,7 +81,7 @@ out/people.csv".
 2. Add your segments and personas to `lead-gen-stack` and `targeting-review`.
 3. Add your banned words and opt-out line to `cold-email-checklist` and to `BANNED` in `score_email.py`.
 4. Point the file paths at your engine folder.
-5. Add your own pitfalls after each run. A skill that never changes stops matching how you work.
+5. Add your own pitfalls after each run.
 6. Keep secrets out: a skill names the env var (`MILLIONVERIFIER_API_KEY`), never the value.
 
 ## Writing new skills
@@ -92,8 +92,8 @@ lead archive.
 
 Rules that keep skills useful:
 
-- Write steps as behaviour ("rank segments by interested replies per 1,000 sends"), never as a list of things to
-  avoid. A model echoes what it reads.
+- Write steps as behaviour ("rank segments by interested replies per 1,000 sends"). A model tends to repeat a
+  list of prohibitions back in its output.
 - Give exact commands and the output to expect, so a smaller model can run the skill without context.
 - Put measured numbers in with their source and date ("one operator, Oct 2026, n=4,803").
 - Keep each skill under about 300 lines. Move long reference tables to a second file in the folder and link them.
@@ -108,5 +108,4 @@ Use the data-vendor-pilot skill. The new key is AIARK_API_KEY. Test set: fit com
 0 leads. Stay inside the free credit. Return the result table only.
 ```
 
-The reviewer subagent loads the same skill and checks the result against its Verification section. One skill gives
-the builder its steps and gives the reviewer its pass rule.
+The reviewer subagent loads the same skill and checks the result against its Verification section.

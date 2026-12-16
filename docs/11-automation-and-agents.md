@@ -1,8 +1,8 @@
 # 11 Automation and agents
 
-The engine earns its keep when it runs every day without anyone starting it. This doc covers running it as a cron
-service on a small Linux server, with caps, kill switches, dry runs and health alerts, and how Claude Code agents do
-the daily work around it, with a reviewer step before any spend or send.
+Part 1 runs the engine every day as a cron service on a small Linux server, with caps, kill switches, dry runs
+and health alerts. Part 2 shows how Claude Code agents do the daily work around it, with a reviewer step before
+any spend or send.
 
 ## Part 1: the server
 
@@ -65,7 +65,7 @@ Each job appends to `logs/<job>.log`. Rotate them weekly:
 ```
 
 Every engine run prints one summary line with counts per step (queue, exclusions by reason, fit, people, waterfall
-step results, verifier results, budget). That line is how you find leaks.
+step results, verifier results, budget). Read that line to find leaks.
 
 ### The kill switch
 
@@ -138,8 +138,8 @@ Alerts carry job names and counts. No names, no addresses, no keys.
 ## Part 2: Claude Code agents
 
 The cron jobs move data. Agents do the work that needs judgement: research, list builds, copy, vendor tests,
-reviews, and the weekly decisions. The pattern that works is one orchestrator session, one task per subagent, and a
-reviewer before anything that spends money or sends email.
+reviews and the weekly decisions. Use one orchestrator session, one task per subagent, and a reviewer before
+anything that spends money or sends email.
 
 ### Roles
 
@@ -157,12 +157,12 @@ reviewer before anything that spends money or sends email.
 - Vendor answers and register files are large. A subagent reads them, writes JSON to disk and returns counts, so the
   orchestrator's context stays small.
 - A subagent with one task and a written brief is easier to check than one long session.
-- A reviewer that did not do the work catches what the builder missed.
+- A reviewer that did not do the work can catch what the builder missed.
 
 ### The reviewer step
 
-Nothing spends or sends until a reviewer passes it. Give the reviewer the artefact and the rules, not your
-conclusion.
+Nothing spends or sends until a reviewer passes it. Give the reviewer the artefact and the rules. Leave your own
+conclusion out of the brief.
 
 | Before | The reviewer checks | Pass when |
 |---|---|---|

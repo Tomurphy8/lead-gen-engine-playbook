@@ -6,8 +6,7 @@ to choose which companies enter the queue, and to write the first line of the em
 
 ## The rules
 
-1. Every signal row carries `detail`, `date` and `source_url`. If a person cannot check it in one click, it is not
-   a signal.
+1. Every signal row carries `detail`, `date` and `source_url`. A person must be able to check it in one click.
 2. Code writes the opening line from the record. A model may judge fit. It writes no facts.
 3. Signals expire. The reference default is 45 days. "You just raised" reads badly in month four.
 4. Rank by how close the signal is to the buying moment: an event next month, a new licence, hiring for the role
@@ -68,7 +67,7 @@ service provider is building banking partners, compliance tooling and sales in t
 ## Events
 
 - Read sponsor and exhibitor pages weekly, from about 10 weeks before the event.
-- A sponsor pays to meet buyers. That budget is the signal.
+- A sponsor has paid to meet buyers. The sponsorship shows a sales budget.
 - Side-event calendars list hosts and up to 10 featured guests per event, picked by the host. They are not
   attendee lists. Featured guests are personal data: keep them out of public pages.
 
@@ -77,8 +76,8 @@ service provider is building banking partners, compliance tooling and sales in t
 A tool on a company's homepage is a fact you can read yourself. BuiltWith sells the history ($295 a month). Your
 own scan of the companies you already hold costs nothing:
 
-1. Match each vendor's own script host in the page source (for example a chat widget's CDN host). A wrong rule
-   misses the tool; it cannot put a false tool name in an email.
+1. Match each vendor's own script host in the page source (for example a chat widget's CDN host). A wrong host
+   rule misses a tool and adds no false tool name to an email.
 2. Keep visible text mentions separate, at low confidence. Never put a mention-only tool in an email.
 3. Store first seen and last seen dates per tool per company. Count a tool as removed after 2 scans in a row
    without it.
@@ -99,7 +98,7 @@ curl -s https://api.llama.fi/protocols | head -c 600
 
 ## Champion job changes
 
-A person who bought from you, or replied with interest, and then moved to a new company, often replies first. Sources: your CRM (a contact whose domain changed), officer registers (a new appointment), enrichment
+A person who bought from you, or replied with interest, and then moved to a new company is a warm contact there. Sources: your CRM (a contact whose domain changed), officer registers (a new appointment), enrichment
 tools that match people at their current employer. Treat the person as a new contact at the new company: run the
 exclusions and the cooldown again.
 

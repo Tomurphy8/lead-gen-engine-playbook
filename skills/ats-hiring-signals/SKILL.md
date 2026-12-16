@@ -1,12 +1,12 @@
 ---
 name: ats-hiring-signals
-description: Turn public job boards (Greenhouse, Lever, Ashby, Workable, SmartRecruiters) into dated hiring signals for outbound - companies hiring the role your offer replaces or supports, how many seats, how long the posting has been open - then route each signal to the hiring leader. Use for "who is hiring SDRs", "hiring signal", "job board leads", "companies hiring sales", "ATS scan", or when a segment needs a timely reason to email.
+description: Turn public job boards (Greenhouse, Lever, Ashby, Workable, SmartRecruiters) into dated hiring signals for outbound (companies hiring the role your offer replaces or supports, how many seats, how long the posting has been open), then route each signal to the hiring leader. Use for "who is hiring SDRs", "hiring signal", "job board leads", "companies hiring sales", "ATS scan", or when a segment needs a timely reason to email.
 ---
 
 # ATS Hiring Signals
 
-A company hiring for the job your product helps with has a budget line and a deadline. Public ATS boards publish
-those jobs as JSON with no key. This skill finds the boards, scans them daily, scores each signal and hands it to
+A company that hires for the job your product helps with usually has a budget line and a deadline for it. Public
+ATS boards publish those jobs as JSON with no key. This skill finds the boards, scans them daily, scores each signal and hands it to
 the engine queue. Code: `reference/sources/ats_boards.py`. Doc: `docs/07-signals.md`.
 
 ## When to Use
@@ -37,7 +37,7 @@ hard to fill), a leader role in the same team (a new head often buys tools), and
 
 Measured in one operator's runs (Oct to Dec 2026): 36% of companies with a GTM hiring signal and 17% with an SDR
 hiring signal produced a verified lead. Interested replies from one hiring-signal campaign: 0 in its first sends.
-Measure your own on interested replies, not lead yield.
+Judge your own signals by interested replies per 1,000 sends. Lead yield alone does not show reply quality.
 
 ## Procedure
 1. Write the role pattern: the job titles your offer touches (for example `sales development|SDR|BDR|business
@@ -47,8 +47,8 @@ Measure your own on interested replies, not lead yield.
 3. Dry run: `python3 -m sources.ats_boards --boards data/ats_boards.csv --dry-run` (from the engine folder). Expect a count of boards
    read, jobs seen, matching jobs and signals.
 4. Live run once a day. Enqueue each signal through `sources.enqueue` (it dedupes and sets the expiry).
-5. People: route the signal to the hiring leader (head of sales for SDR roles), not the recruiter. Recruiters and
-   talent titles are excluded by the title rule.
+5. People: route the signal to the hiring leader (head of sales for SDR roles). The title rule drops recruiter
+   and talent titles.
 6. Copy: name the role and the count in one line. Never claim to know the reason for the hire.
 7. Review the signal's results in the weekly targeting review: interested replies per 1,000 sends.
 
@@ -59,7 +59,7 @@ Measure your own on interested replies, not lead yield.
 - Staffing and recruiting agencies post the roles of others. Run the agency filter.
 - Boards move between ATS vendors. Re-discover a slug when a board returns 404 for 3 days.
 - Workable's search endpoint is undocumented; treat it as a discovery aid and keep the request rate low.
-- Be polite: one board a second, one scan a day, a real User-Agent.
+- Read one board a second and scan once a day, with a real User-Agent.
 - Scraping LinkedIn Jobs, Indeed or Glassdoor breaks their terms. Use the public ATS feeds.
 
 ## Verification

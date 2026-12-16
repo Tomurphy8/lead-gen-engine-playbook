@@ -2,8 +2,7 @@
 
 Exclusions run before any paid step and again before upload, on every path. They protect relationships (customers,
 partners, investors), your sender reputation (duplicates, role inboxes, people who asked to stop), and your legal
-position. This doc lists the layers, the cooldown rules, unsubscribe handling, data retention, and the main rules
-of GDPR, UK PECR, CAN-SPAM and CASL as they apply to B2B cold email.
+position. The legal sections cover the main rules of GDPR, UK PECR, CAN-SPAM and CASL for B2B cold email.
 
 Treat this as an operator's planning summary. Have counsel review your setup for each country you email.
 

@@ -1,13 +1,13 @@
 # 01 Architecture
 
-This doc shows the engine as three diagrams: the full pipeline, the email waterfall, and the daily schedule. Then
-it lists the data each stage reads and writes, and the design rules that keep the pipeline cheap and safe.
+The design rules come first. Then three diagrams: (a) the full pipeline, (b) the email waterfall and (c) the
+daily schedule, with the data each stage reads and writes.
 
 ## The design rules
 
 1. Run free layers first. Spend money only on a gap that a count has measured.
-2. Put every source into one queue with one schema. The engine never cares where a company came from, but every
-   output row records it.
+2. Put every source into one queue with one schema. The engine handles every row the same way, whatever its
+   source. Every output row records the source.
 3. Remove rows in cost order: exclusions and cooldowns (free), size band (free), fit check (a page read or a cheap
    model call), people search (free tier), then the email waterfall (verifier checks, then paid finders).
 4. Take every fact in an email from a record with a date and a source URL. A model may judge fit. It writes no
@@ -74,7 +74,7 @@ flowchart TB
 
 ### The queue row
 
-Every source writes the same shape. This is what lets you add a source in an afternoon.
+Every source writes the same shape, so a new source only has to produce this row.
 
 ```json
 {"company": "Example Payments Ltd", "domain": "example.com", "kind": "licence",
@@ -95,7 +95,7 @@ month four.
 | `verify_result`, `verified_at` | `ok`, `2026-12-01` | Re-verify anything older than 14 days at send |
 | `lane` | `main` or `catch_all` | Catch-alls go to their own campaign |
 | `signal_kind`, `signal_detail`, `signal_date`, `signal_url` | `licence`, ..., ..., ... | Every fact in the email traces to a record |
-| `opening_line` | Built from the signal record by code | No model-written facts |
+| `opening_line` | Built from the signal record by code | Every fact comes from the record |
 | `segment` | `payments-infrastructure` | One industry and one persona per campaign |
 
 ## (b) The email waterfall

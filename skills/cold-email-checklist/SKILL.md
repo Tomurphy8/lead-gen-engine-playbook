@@ -1,6 +1,6 @@
 ---
 name: cold-email-checklist
-description: A 10-point cold email checklist plus house rules, deliverability rules for step 1, and personalisation rules, with a scoring script. Use every time cold email or outbound copy is written, edited, reviewed or loaded into a sequencer - new versions, follow-ups, subject lines, spintax, client sequences, LinkedIn notes.
+description: A 10-point cold email checklist plus house rules, deliverability rules for step 1, and personalisation rules, with a scoring script. Use every time cold email or outbound copy is written, edited, reviewed or loaded into a sequencer: new versions, follow-ups, subject lines, spintax, client sequences, LinkedIn notes.
 ---
 
 # Cold Email Checklist

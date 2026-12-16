@@ -1,8 +1,7 @@
 # 04 People sources
 
-A company list is worth nothing until it names the person who owns the problem. This doc covers where names come
-from, the masked-last-name problem that silently breaks most finders, and the rules that stop the engine from
-emailing the wrong person.
+A company list needs the name of the person who owns the problem. The sources below give names, cheapest first.
+Most finders also need a full last name, which the free search hides.
 
 ## The sources, cheapest first
 
@@ -21,13 +20,13 @@ emailing the wrong person.
 
 ## The masked-last-name problem
 
-Apollo's free people search is the best free source of names and titles, and it hides the last name: "Gi***t".
+Apollo's free people search gives names and titles at no cost. It hides the last name: "Gi***t".
 Most email finders (Findymail, LeadMagic, BetterContact, Prospeo, Apollo reveal) need a full last name. So a
 waterfall built on the free search can pass every test and still never run its paid steps.
 
-One operator found exactly this in December 2026: the paid finder step had run 0 times in 40 engine runs, because
-its input check required a full last name that the free search never supplied. The fix is to fill the last name
-from another source before the paid steps, and to count how often each step runs.
+One operator hit this in December 2026. The paid finder step had run 0 times in 40 engine runs, because its input
+check required a full last name that the free search never supplied. Fill the last name from another source before
+the paid steps, and count how often each step runs.
 
 Two routes close the gap:
 
@@ -82,7 +81,7 @@ curl -s -H "Authorization: Basic $(printf '%s:' "$COMPANIES_HOUSE_API_KEY" | bas
 ```
 
 The officers answer holds `name` ("DOE, Jane Mary"), `officer_role`, `appointed_on` and `resigned_on`. Use the
-resigned date: it catches people who left, the main source of stale contacts. Email executive officers only.
+resigned date to catch people who left, the main source of stale contacts. Email executive officers only.
 Registers also list non-executive and nominee directors who will not buy anything.
 
 SEC Form D (no key): EDGAR asks every client to declare a User-Agent with a contact. Stay under 10 requests a second.

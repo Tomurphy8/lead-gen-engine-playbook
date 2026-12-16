@@ -1,6 +1,6 @@
 # Reference code
 
-Clean, generalized Python for the engine described in `docs/`. Standard library only (Python 3.10+). Every key
+Python for the engine described in `docs/`. Standard library only (Python 3.10+). Every key
 comes from an environment variable. Every paid call sits behind a daily cap, a monthly dollar cap and a kill
 switch. Every command has a dry run.
 

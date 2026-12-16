@@ -1,8 +1,7 @@
 # 03 Company sources
 
-No single source covers a market. This doc lists every company layer the engine uses or has evaluated, what each
-one reaches, what it costs, and how to run it. It ends with the procedure for building a list to full coverage and
-the pitfalls that inflate a market count.
+No single source covers a market. Each company layer the engine uses or has evaluated is listed below with what it
+reaches, what it costs and how to run it.
 
 Prices were read on 25 October 2026 unless a line says otherwise. "Vendor reports" marks a vendor's own figure.
 "Third-party" marks a price read from a reseller or review site.
@@ -33,8 +32,8 @@ Treat 251 to 500 as its own segment with its own copy. Set the bands in `config.
 
 | Source | What it reaches | Volume or yield | Cost | How to run |
 |---|---|---|---|---|
-| Apollo company search | The widest tagged B2B base: industry tag, size, country | One operator, Oct 2026: 394 of 3,382 companies under payments tags gave a verified lead (12%); 69 of 2,737 under crypto tags (2.5%) | 1 credit per enrich; HTTP 422 when credits run out | `POST /api/v1/mixed_companies/search` with `q_organization_keyword_tags` and `organization_num_employees_ranges`. Doc 09 |
-| AI Ark | Company and people search, 400M+ people (vendor reports) | No published test found | Free 100 credits a month; $49 a month for 5,000 | API with `X-TOKEN` header. Best used as a people search (doc 04) |
+| Apollo company search | A large tagged B2B base: industry tag, size, country | One operator, Oct 2026: 394 of 3,382 companies under payments tags gave a verified lead (12%); 69 of 2,737 under crypto tags (2.5%) | 1 credit per enrich; HTTP 422 when credits run out | `POST /api/v1/mixed_companies/search` with `q_organization_keyword_tags` and `organization_num_employees_ranges`. Doc 09 |
+| AI Ark | Company and people search, 400M+ people (vendor reports) | No published test found | Free 100 credits a month; $49 a month for 5,000 | API with `X-TOKEN` header. Use it as a people search (doc 04) |
 | Crunchbase | Funded companies, rounds, investors | | News RSS free. Basic API closed to new keys (vendor docs, 22 Oct 2026). Pro (third-party: $49 a month annual, $99 monthly) and Business ($199 a month annual) have no API. Round search is on the Enterprise API only (third-party: from about $50K a year) | Use the free Crunchbase News feed in the funding layer instead |
 
 ### Search and lookalikes
@@ -49,7 +48,7 @@ Treat 251 to 500 as its own segment with its own copy. Set the bands in `config.
 Seed lookalike searches with the companies that replied with interest. They show who wants what you sell this
 quarter.
 
-### Public registers (free, dated, official)
+### Public registers
 
 | Source | What it reaches | Volume | How to run |
 |---|---|---|---|
@@ -62,7 +61,8 @@ quarter.
 | USAspending | Small businesses that won a federal contract in the last 30 days, with amount and agency | One dry run, 30 Nov 2026: 182 awards, 141 recipients, 27 websites found | Free, no key. Matching the legal name to a website is weak; SAM.gov entity data (free key) fixes it |
 | Trade registers | Licensed trades by region (for local-business markets) | Varies | Free in most countries |
 
-A new licence is a dated signal: the firm is about to build its go-to-market. Doc 07 covers the line it writes.
+A new licence is a dated signal. A newly licensed firm has to build its go-to-market next. Doc 07 covers the line
+it writes.
 
 ### Hiring
 
@@ -92,7 +92,7 @@ A new licence is a dated signal: the firm is about to build its go-to-market. Do
 |---|---|---|
 | Past campaign lists and old exports | People you already found | They decay. One operator held 55,512 people from old lists, 62% pulled in 2023. Old bulk lists bounced 3.7% to 5.2%. Run exclusions, a fresh fit check and fresh verification before reuse |
 | Your CRM | Closed-lost deals, churned customers, past champions | A champion who changed jobs is a warm signal (doc 07). Customers and open deals are exclusions (doc 08) |
-| Positive replies | Your best seeds for lookalikes | Feed them to Exa and DiscoLike |
+| Positive replies | Seeds for lookalikes | Feed them to Exa and DiscoLike |
 
 ### Sources to skip
 
@@ -106,7 +106,7 @@ A new licence is a dated signal: the firm is about to build its go-to-market. Do
 | Google Maps scraping | Use the Places API |
 | Any list without confirmed rights | Event guest lists, shared spreadsheets, exports from another company's tool |
 
-## Procedure: build a list to full coverage
+## Procedure: build a list from every layer
 
 1. Write the cell line at the top of the build folder's README.
 2. Check balances and keys before you plan. Read real balances from the vendor APIs (doc 09), never from memory.

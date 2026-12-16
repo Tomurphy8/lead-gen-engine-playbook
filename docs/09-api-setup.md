@@ -182,8 +182,8 @@ the key out of the process list and out of shell history.
   curl -s "https://jobs.workable.com/api/v1/jobs?query=account%20executive" | head -c 300
   ```
 - **Expect:** JSON job lists (`jobs[]` on Greenhouse and Ashby, a top-level array on Lever).
-- **Gotchas:** a wrong slug can return 200 with zero jobs (SmartRecruiters). Workable's search is undocumented. Be
-  polite: one board a second.
+- **Gotchas:** a wrong slug can return 200 with zero jobs (SmartRecruiters). Workable's search is undocumented.
+  Read one board a second at most.
 
 ### Google Places API (New)
 
@@ -228,7 +228,7 @@ the key out of the process list and out of shell history.
 
 ### Icypeas
 
-- **Role:** waterfall step 3; the one finder that accepts a first name and a domain with no last name.
+- **Role:** waterfall step 3; the one finder in this list that accepts a first name and a domain with no last name.
 - **Sign up:** https://www.icypeas.com. 50 free trial credits.
 - **Start on:** Basic ($19 for 1,000 credits) or Premium ($39 for 4,000) (vendor page, 17 Nov 2026). Credits never
   expire (vendor).
@@ -266,7 +266,7 @@ the key out of the process list and out of shell history.
 
 ### Findymail
 
-- **Role:** a full-name finder with the best coverage in most published tests; also takes a LinkedIn URL.
+- **Role:** a full-name finder with the highest coverage in most published tests; also takes a LinkedIn URL.
 - **Sign up:** https://www.findymail.com. 10 free credits.
 - **Start on:** Basic ($49, 1,000 finder credits) or Starter ($99, 5,000) (17 Nov 2026). Credits roll over up to 2x.
 - **Env:** `FINDYMAIL_API_KEY`

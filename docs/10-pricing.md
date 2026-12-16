@@ -1,7 +1,7 @@
 # 10 Pricing
 
-This doc lists every price the engine depends on, then builds two budgets: a starter budget of about $150 a month
-and a scale budget of about $530 a month, each with its expected output and cost per verified lead.
+Every price the engine depends on, then two budgets: a starter budget of about $150 a month and a scale budget of
+about $530 a month, each with its expected output and cost per verified lead.
 
 Labels:
 - "Vendor": read on the vendor's own page on the date shown.
@@ -155,7 +155,7 @@ meetings = people reached / people per positive reply x share of positive replie
 ```
 
 One operator treated "under 500 people reached per positive reply" as a good result for a personalised version.
-Measure your own: segment, copy and offer move this more than data cost does.
+Measure your own. Segment, copy and offer change this number more than data cost does.
 
 ## Hidden costs to watch
 

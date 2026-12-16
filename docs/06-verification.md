@@ -1,7 +1,6 @@
 # 06 Verification
 
-Every address leaves the engine with a verifier result and a date. This doc covers which verifiers to use, the keep
-rule, catch-all handling, re-verification before send, and the numbers to watch.
+Every address leaves the engine with a verifier result and a date.
 
 Code: `reference/verify.py`.
 
@@ -94,9 +93,9 @@ Expected output of the file command: a summary such as `{'rows': 412, 'checks': 
 
 ## Pitfalls
 
-- A catch-all is not a pass. Treat it as "no information" unless the keep rule applies.
+- Treat a catch-all as "no information" unless the keep rule applies.
 - Balances run out without warning. One operator held a fraction of the credits they expected on a verifier
   account. Read the balance from the API before a bulk job.
-- A verifier answer older than 14 days is history. Re-check before send.
+- Re-check any verifier answer older than 14 days before send.
 - Port 25: cloud hosts block it, so self-hosted SMTP checks do not work there. Use an API verifier.
 - Never log addresses in alerts. Send counts.

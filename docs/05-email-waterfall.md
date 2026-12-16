@@ -28,11 +28,12 @@ $0.00095 to $0.2178 by provider in its 2 Dec 2026 catalogue. Put it after Icypea
 
 Why this order:
 
-- Steps 1 and 2 are nearly free and find a large share at small companies, where first@domain is common.
+- Steps 1 and 2 cost almost nothing. Pattern guesses alone verified about 27% of named buyers in one operator's
+  test. They find the most at small companies, where first@domain is common.
 - Icypeas comes first among paid steps because it accepts a first name alone, so it works on rows where the free
   people search masked the last name. It is also the cheapest per found email.
 - Prospeo, BetterContact, LeadMagic and Findymail need full names. Their order is by entry price. If most of your
-  rows carry full names, move Findymail up: it has the best coverage in most published tests.
+  rows carry full names, move Findymail up. It had the highest coverage in most published tests.
 - Apollo reveal is last because it charges on a match even when no email comes back, and its top-up credits cost
   the most.
 

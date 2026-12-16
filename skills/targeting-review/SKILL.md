@@ -5,8 +5,8 @@ description: Weekly, data-led check that outbound points at the right market. Sc
 
 # Targeting Review
 
-One question each week: is outbound pointed at the segment with the best fit, a real need, money to pay, enough
-companies, and enough leads waiting? The review recommends. A person decides.
+Each week, score every segment on fit, need, money to pay, number of companies and leads waiting. The review
+recommends up to 3 changes, and a person approves or rejects them.
 
 ## When to Use
 - Every Monday, before campaign allocation changes for the week.
@@ -35,12 +35,12 @@ Statistics rules:
 2. Build one table: segment, sends, replies, reply rate, interested, interested per 1,000, budget answers,
    leads waiting, market count.
 3. Score each segment on the six questions. Mark any segment under the statistics thresholds as "too early".
-4. Check proof: does your proof (a named result in the same industry) match the segment's buyers? A large market
-   without proof is a capped test, never the core.
+4. Check proof: does your proof (a named result in the same industry) match the segment's buyers? Run a large
+   market without proof as a capped test.
 5. Write the verdict in one line: KEEP, SHIFT or TEST. Add up to 3 changes, each with the numbers behind it, and one
    risk.
 6. Send the verdict to the person who owns allocation. Wait for a yes.
-7. Turn the approved decision into config, never ad hoc: source shares and campaigns in `config.json`; tags and size
+7. Write the approved decision into config: source shares and campaigns in `config.json`; tags and size
    ranges in the source settings; copy versions through the copy loader; daily caps in the sequencer.
 8. Log the change with the numbers that justified it.
 9. Any spend (credits, inboxes, data tools) gets an itemised cost table and the budget owner's yes first.
@@ -51,7 +51,8 @@ Statistics rules:
 - Reply rate is not budget. Early hot leads at small companies may not afford your price. Weight the larger size
   bands and the sales-team signal.
 - A segment with no proof converts worse than its size suggests. Test it small (300 to 500 sends).
-- A "positive" label can include sample requests: need, not budget. Check budget answers.
+- A "positive" label can include sample requests, which show need and say nothing about budget. Check budget
+  answers.
 - Exports may lack send dates. Use reply timestamps for 7-day counts.
 - The model verdict recommends. It must not change campaigns on its own.
 

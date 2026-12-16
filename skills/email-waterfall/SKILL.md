@@ -1,6 +1,6 @@
 ---
 name: email-waterfall
-description: Find and verify work email addresses for named buyers in cost order, stopping at the first verified address - published address, proven pattern, pattern guesses with MillionVerifier, then paid finders (Icypeas, Prospeo, BetterContact, LeadMagic, Findymail, Apollo reveal) behind caps. Use for "find emails for this list", "enrich these leads", "email waterfall", "the finder finds nothing", "catch-all", or "why did the paid step not run".
+description: Find and verify work email addresses for named buyers in cost order, stopping at the first verified address: published address, proven pattern, pattern guesses with MillionVerifier, then paid finders (Icypeas, Prospeo, BetterContact, LeadMagic, Findymail, Apollo reveal) behind caps. Use for "find emails for this list", "enrich these leads", "email waterfall", "the finder finds nothing", "catch-all", or "why did the paid step not run".
 ---
 
 # Email Waterfall
@@ -60,10 +60,10 @@ python3 verify.py credits
 8. Keep only addresses that pass the keep rule. Write `email_source` on every row.
 
 ## Pitfalls
-- A paid step that never runs. In one live system the paid finder ran 0 times in 40 runs because it required a
+- A paid step that never runs. In one operator's system the paid finder ran 0 times in 40 runs because it required a
   full last name and the people source only gave masks. Count runs per step.
 - A finder answer at another domain (former employer). Enforce a strict domain match.
-- A catch-all answer on a guess proves nothing. Stop guessing at that domain.
+- A catch-all answer on a guess says nothing about the guess. Stop guessing at that domain.
 - An empty vendor account returns "None Found" on every row. Probe one known row first.
 - Retried POSTs can be charged twice. Do not retry a paid POST on a 5xx.
 - First-name-only lookups can return a namesake. Keep the mask check and the verifier gate.
