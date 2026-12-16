@@ -1,0 +1,29 @@
+# Lead engine schedule (UTC). Install with: crontab -e (as the service user, never root).
+# Every job: cd into the install folder, take a lock so two runs never overlap, append to its own log.
+# Change the minutes so jobs do not start at the same second as other jobs on the box.
+SHELL=/bin/bash
+PATH=/usr/local/bin:/usr/bin:/bin
+LE=/opt/lead-engine
+
+# ---- Sources (free reads, run before the engine)
+10 5 * * 1   cd $LE && flock -n /tmp/le-events.lock    python3 -m sources.events          >> logs/events.log 2>&1
+20 5 * * *   cd $LE && flock -n /tmp/le-registers.lock python3 -m sources.registers --days 14 >> logs/registers.log 2>&1
+30 5 * * *   cd $LE && flock -n /tmp/le-verify.lock    python3 reverify.py                >> logs/reverify.log 2>&1
+40 6 * * *   cd $LE && flock -n /tmp/le-ats.lock       python3 -m sources.ats_boards --boards data/ats_boards.csv >> logs/ats.log 2>&1
+50 6 * * *   cd $LE && flock -n /tmp/le-exa.lock       python3 -m sources.exa_source      >> logs/exa.log 2>&1
+55 6 * * *   cd $LE && flock -n /tmp/le-funding.lock   python3 -m sources.funding_feeds --days 14 >> logs/funding.log 2>&1
+5 0 * * *    cd $LE && flock -n /tmp/le-rescue.lock    python3 rescue.py --max 15         >> logs/rescue.log 2>&1
+
+# ---- Engine: a full run every 4 hours, queue-only runs between them
+40 */4 * * * cd $LE && flock -n /tmp/le-engine.lock    python3 lead_engine.py run --max 60 --upload >> logs/lead_engine.log 2>&1
+
+# ---- Checks before sends and after runs
+40 5 * * *   cd $LE && flock -n /tmp/le-fillqa.lock    python3 fill_qa.py                 >> logs/fill_qa.log 2>&1
+*/30 * * * * cd $LE && python3 deploy/health_check.py                                     >> logs/health.log 2>&1
+10 7 * * *   cd $LE && python3 deploy/health_check.py --daily                             >> logs/health.log 2>&1
+
+# ---- Weekly review (Monday)
+30 7 * * 1   cd $LE && python3 targeting_review.py                                        >> logs/targeting.log 2>&1
+
+# Files named here but not in this repo (events.py, reverify.py, rescue.py, fill_qa.py, targeting_review.py) are
+# yours to write; docs/11-automation-and-agents.md and docs/13-runbook.md describe what each one does.

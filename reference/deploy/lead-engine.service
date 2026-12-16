@@ -1,0 +1,25 @@
+# systemd unit for one engine run. Pair it with lead-engine.timer.
+# Install:
+#   sudo cp deploy/lead-engine.service deploy/lead-engine.timer /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now lead-engine.timer
+# Logs: journalctl -u lead-engine.service --since today
+[Unit]
+Description=Lead engine run (queue to verified leads)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=leadengine
+Group=leadengine
+WorkingDirectory=/opt/lead-engine
+EnvironmentFile=/opt/lead-engine/.env
+ExecStart=/usr/bin/flock -n /tmp/le-engine.lock /usr/bin/python3 lead_engine.py run --max 60 --upload
+TimeoutStartSec=3600
+Nice=10
+# Hardening: the engine needs network and its own folder, nothing else.
+NoNewPrivileges=true
+PrivateTmp=false
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/lead-engine/state /opt/lead-engine/out /opt/lead-engine/logs /opt/lead-engine/data /tmp

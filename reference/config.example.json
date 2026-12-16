@@ -1,0 +1,86 @@
+{
+  "_readme": "Copy to config.json and edit. Prices are USD and were read on the date in _prices_read; check each vendor page before you rely on them.",
+  "_prices_read": "2026-10-25",
+
+  "icp": {
+    "segment": "payments-infrastructure",
+    "persona": "founder or head of sales",
+    "description": "TODO: one paragraph. What the company sells, to whom, and what makes it a fit or not a fit. The fit check reads this.",
+    "size_min": 8,
+    "size_max": 500,
+    "countries": ["United States", "United Kingdom", "Canada", "Ireland", "Germany", "Netherlands", "Singapore", "Australia"],
+    "fit_keywords": ["payments", "merchant", "acquiring", "issuing", "treasury", "settlement", "api"],
+    "not_fit_keywords": ["agency", "casino", "recruitment", "for consumers only"]
+  },
+
+  "people": {
+    "bands": [
+      {"max_staff": 50, "founders": 2, "sales_leaders": 0},
+      {"max_staff": 250, "founders": 1, "sales_leaders": 1},
+      {"max_staff": 500, "founders": 0, "sales_leaders": 2, "fallback_founders": 1}
+    ]
+  },
+
+  "waterfall": {
+    "patterns": ["first", "first.last", "firstlast", "flast", "first.l"],
+    "paid_enabled": false,
+    "paid_order": ["icypeas", "prospeo", "bettercontact", "leadmagic", "findymail", "apollo_reveal"],
+    "off": []
+  },
+
+  "verify": {
+    "reuse_days": 14
+  },
+
+  "budgets": {
+    "monthly_usd_total": 150,
+    "daily_calls": {
+      "millionverifier": 800,
+      "omniverifier": 100,
+      "icypeas": 30,
+      "prospeo": 30,
+      "bettercontact": 20,
+      "leadmagic": 20,
+      "findymail": 20,
+      "apollo_reveal": 50,
+      "exa": 20
+    },
+    "daily_usd": {
+      "millionverifier": 3.0,
+      "exa": 0.25,
+      "icypeas": 1.5,
+      "prospeo": 1.5,
+      "findymail": 2.0,
+      "leadmagic": 2.0,
+      "bettercontact": 1.0,
+      "apollo_reveal": 1.3
+    }
+  },
+
+  "cooldown_days": 90,
+  "signal_expiry_days": 45,
+
+  "exclusions": {
+    "domains_file": "data/exclude_domains.txt",
+    "companies_file": "data/exclude_companies.txt",
+    "people_file": "data/exclude_people.txt",
+    "emails_file": "data/unsubscribed_emails.txt",
+    "competitors_file": "data/competitors.txt",
+    "sequencer_domains_file": "data/sequencer_domains.txt"
+  },
+
+  "sources": {
+    "exa": {
+      "profiles": [
+        {"name": "icp-description", "query": "TODO: describe the companies you sell to in one sentence", "n": 25},
+        {"name": "lookalike-best-customer", "seed": "example.com", "seed_name": "Example Co", "n": 25}
+      ]
+    }
+  },
+
+  "sequencer": {
+    "provider": "smartlead",
+    "campaign_id": null,
+    "catch_all_campaign_id": null
+  }
+}
