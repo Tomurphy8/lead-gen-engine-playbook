@@ -64,7 +64,7 @@ def full_last_matches(mask, full_last):
     if not name:
         return False
     if not mask:
-        return True
+        return False      # fail closed: without a mask there is nothing to check the name against
     if "*" not in mask:
         return name == ascii_name(mask)
     head = re.match(r"[^*]+", mask)

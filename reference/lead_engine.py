@@ -67,7 +67,7 @@ def fit_check(cand, cfg):
     if any(m in text for m in must):
         return True, "fit keyword"
     try:
-        html = C.get_text(f"https://{cand['domain']}", timeout=10)[:200_000].lower()
+        html = C.fetch_public_page(cand["domain"], timeout=10).lower()
     except C.HttpError:
         return False, "homepage unreachable"
     if any(b in html for b in block):
@@ -231,6 +231,8 @@ def upload(leads, cfg, ex):
                                                      "email_source": r["email_source"]}} for r in batch],
                     "settings": {"ignore_global_block_list": False, "ignore_unsubscribe_list": False,
                                  "ignore_duplicate_leads_in_other_campaign": False}}
+            # Smartlead's API accepts the key only as the api_key query parameter. Keep it out of logs:
+            # HttpError text passes through redact(), and this URL is never printed.
             q = "?" + urllib.parse.urlencode({"api_key": key})
             try:
                 C.post_json(f"https://server.smartlead.ai/api/v1/campaigns/{int(cid)}/leads{q}", body, timeout=60)

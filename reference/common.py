@@ -10,9 +10,11 @@
 """
 import datetime as dt
 import hashlib
+import ipaddress
 import json
 import os
 import re
+import socket
 import tempfile
 import time
 import urllib.error
@@ -121,6 +123,48 @@ def post_json(url, body, headers=None, timeout=30):
 
 def get_text(url, headers=None, timeout=30, encoding="utf-8"):
     return http("GET", url, headers=headers, timeout=timeout, raw=True).decode(encoding, "replace")
+
+
+# ---------------------------------------------------------------- fetching prospect sites (SSRF guard)
+
+HOST_RE = re.compile(r"^(?=.{4,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$")
+
+
+def public_host(host):
+    """True only for a syntactically valid public hostname whose every address is globally routable."""
+    host = (host or "").strip().lower().rstrip(".")
+    if not HOST_RE.match(host):
+        return False
+    try:
+        infos = socket.getaddrinfo(host, 443, proto=socket.IPPROTO_TCP)
+    except (socket.gaierror, UnicodeError):
+        return False
+    addrs = {i[4][0] for i in infos}
+    return bool(addrs) and all(ipaddress.ip_address(a.split("%")[0]).is_global for a in addrs)
+
+
+class _CheckedRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        u = urllib.parse.urlsplit(newurl)
+        if u.scheme != "https" or not public_host(u.hostname):
+            raise HttpError(code, "redirect to a non-public or non-https host refused")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def fetch_public_page(domain, timeout=10, max_bytes=200_000):
+    """GET https://<domain>/ from a prospect list. Domains come from third-party data, so refuse private,
+    loopback, link-local and reserved targets, and re-check every redirect. Returns text, or raises HttpError."""
+    if not public_host(domain):
+        raise HttpError(0, "not a public host")
+    opener = urllib.request.build_opener(_CheckedRedirect)
+    req = urllib.request.Request(f"https://{domain.strip().lower().rstrip('.')}/", headers={"User-Agent": USER_AGENT})
+    try:
+        with opener.open(req, timeout=timeout) as r:
+            return r.read(max_bytes).decode("utf-8", "replace")
+    except urllib.error.HTTPError as e:
+        raise HttpError(e.code, "")
+    except (urllib.error.URLError, TimeoutError, ValueError) as e:
+        raise HttpError(0, str(e))
 
 
 # ---------------------------------------------------------------- state

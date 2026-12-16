@@ -42,7 +42,9 @@ def keep(result, on_proven_pattern=False, finder_verified=False, catch_all_check
             return True, "catch_all"
         if on_proven_pattern:
             return True, "catch_all"
-        if finder_verified and catch_all_check != "undeliverable":
+        # A paid finder's own "verified" flag is the positive signal here (the documented keep rule).
+        # A catch-all check that says undeliverable or unknown overrides it.
+        if finder_verified and catch_all_check in (None, "deliverable"):
             return True, "catch_all"
     return False, ""
 
