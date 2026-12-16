@@ -164,12 +164,12 @@ class TestExclusions(unittest.TestCase):
         ex = Exclusions({"exclusions": {"domains_file": "data/dnc.txt"}})
         self.assertEqual(ex.domain("https://www.blocked.com/about"), "do-not-contact domain")
         self.assertEqual(ex.domain("gmail.com"), "free mailbox domain")
-        self.assertEqual(ex.email("support@fine.io"), "role mailbox")
-        self.assertIsNone(ex.domain("fine.io"))
+        self.assertEqual(ex.email("support@example.org"), "role mailbox")
+        self.assertIsNone(ex.domain("example.org"))
         self.assertEqual(ex.company("Northwind Growth Agency"), "agency or services firm")
         self.assertEqual(ex.person("A Person", "Board Advisor"), "title out of scope")
-        ex.mark_contacted("fine.io")
-        self.assertTrue(ex.domain("fine.io").startswith("cooldown"))
+        ex.mark_contacted("example.org")
+        self.assertTrue(ex.domain("example.org").startswith("cooldown"))
 
 
 class TestPeople(unittest.TestCase):
