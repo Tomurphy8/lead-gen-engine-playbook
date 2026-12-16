@@ -1,18 +1,29 @@
 # 01 Architecture
 
-The design rules come first. Then three diagrams: (a) the full pipeline, (b) the email waterfall and (c) the
-daily schedule, with the data each stage reads and writes.
+You get the whole engine on three diagrams, with the data each stage reads and writes. The pipeline moves each
+company from a source to the sequencer, cheapest step first, on a fixed daily schedule.
+
+In this doc:
+- [The design rules](#the-design-rules)
+- [(a) The full pipeline](#a-the-full-pipeline)
+- [(b) The email waterfall](#b-the-email-waterfall)
+- [(c) The daily schedule](#c-the-daily-schedule)
+- [Where people stay in the loop](#where-people-stay-in-the-loop)
 
 ## The design rules
 
 1. Run free layers first. Spend money only on a gap that a count has measured.
 2. Put every source into one queue with one schema. The engine handles every row the same way, whatever its
    source. Every output row records the source.
-3. Remove rows in cost order: exclusions and cooldowns (free), size band (free), fit check (a page read or a cheap
-   model call), people search (free tier), then the email waterfall (verifier checks, then paid finders).
+3. Remove rows in cost order:
+   1. Exclusions and cooldowns (free).
+   2. Size band (free).
+   3. Fit check (a page read or a cheap model call).
+   4. People search (free tier).
+   5. Email waterfall (verifier checks, then paid finders).
 4. Take every fact in an email from a record with a date and a source URL. A model may judge fit. It writes no
    facts.
-5. Verify every address before it leaves the engine, and again if it is older than 14 days at send time.
+5. Verify every email address before it leaves the engine. Verify it again if it is older than 14 days at send time.
 6. Give every job a dry run, a kill switch, a daily cap and a monthly dollar cap.
 7. Log counts per step on every run. The counts show where the pipeline leaks.
 
@@ -102,12 +113,12 @@ month four.
 
 ```mermaid
 flowchart TD
-    START([Named buyer at a fit company<br/>first name, last name or masked last name, domain]) --> P1{Published address<br/>for this person on<br/>the company site?}
+    START([Named buyer at a fit company<br/>first name, last name or masked last name, domain]) --> P1{Published email address<br/>for this person on<br/>the company site?}
     P1 -->|yes| V1[Verify]
     V1 -->|ok| KEEP([Keep: main lane])
     V1 -->|not ok| P2
     P1 -->|no| P2{Domain has a<br/>proven pattern?}
-    P2 -->|yes| G0[Build the address<br/>on the proven pattern]
+    P2 -->|yes| G0[Build the email address<br/>on the proven pattern]
     G0 --> V2[Verify]
     V2 -->|ok| KEEP
     V2 -->|catch_all| KEEPCA([Keep: catch-all lane])
@@ -132,21 +143,24 @@ flowchart TD
     NEXT -->|no| MISS
 ```
 
-Stop at the first verified address. The order is cost order: a published address costs one check, a guess costs
-about $0.0039, a paid finder costs $0.02 to $0.10 per found email (prices in doc 10). `docs/05-email-waterfall.md`
-covers each step and its failure modes.
+Stop at the first verified email address. The steps run in cost order:
+- A published email address costs one verifier check.
+- A guess costs about $0.0039.
+- A paid finder costs $0.02 to $0.10 per found email address (prices in doc 10).
+
+`docs/05-email-waterfall.md` gives each step and its failure modes.
 
 ## (c) The daily schedule
 
-All times UTC. Sources run before the engine, so each engine run sees fresh rows. Checks run before sends start
-in your recipients' morning.
+Sources run before the engine, so each engine run sees fresh rows. Checks run before sends start in your
+recipients' morning. All times are UTC.
 
 | Time | Job | Cost | Notes |
 |---|---|---|---|
 | 00:05 daily | Second pass on fit companies that ended with 0 leads | Capped paid calls | Pace it to the tightest vendor cap |
 | 05:10 Mondays | Event sponsor and exhibitor lists | Free | Weekly is enough |
 | 05:20 daily | Licence registers | Free | New authorisations in the last 14 days |
-| 05:30 daily | Re-verify rows older than 14 days that are still waiting to send | Verifier checks | Drops decayed addresses |
+| 05:30 daily | Re-verify rows older than 14 days that are still waiting to send | Verifier checks | Drops decayed email addresses |
 | 05:40 daily | Fill check on merge fields for leads due today | Free | Pauses a lead whose variables are empty |
 | 06:40 daily | ATS job boards | Free | GTM and SDR seats, oldest posting age |
 | 06:45 daily | Lookalike source | Capped records | Seeds are your positive-reply companies |
@@ -186,7 +200,7 @@ gantt
 
 ## Where people stay in the loop
 
-The engine runs unattended. A person still decides five things:
+A person decides five things. The engine runs unattended for everything else.
 
 1. Every purchase: a plan, credits, a data list, more inboxes.
 2. New copy and new campaigns before they go live.
@@ -194,4 +208,4 @@ The engine runs unattended. A person still decides five things:
 4. Adding a source whose rights are unclear (a list somebody shared, an event guest list).
 5. Any permanent delete in the sequencer or CRM.
 
-`docs/11-automation-and-agents.md` shows how an agent prepares each decision and waits for the yes.
+An agent prepares each decision and waits for the yes (`docs/11-automation-and-agents.md`).

@@ -1,18 +1,15 @@
 # 12 Claude skills
 
-A Claude skill is a folder with a `SKILL.md` file that tells Claude Code how to do one repeatable job. Claude loads
-the skill when a request matches its description, then follows the procedure in it. With a skill, an agent runs
-the process in this repo the same way each time, and a smaller model can run it with no other context.
-
-This repo ships six skill templates in `skills/`. Each one is generic: replace the placeholders, add your own
-segments, prices and house rules, and keep the structure.
+You get six skill templates in `skills/` that make an agent run each process in this repo the same way every
+time. A skill is a folder with a `SKILL.md` file, and Claude Code follows its procedure when a request matches its
+description.
 
 ## The six skills
 
 | Skill | Use it for | Ties to |
 |---|---|---|
 | `lead-gen-stack` | Any list build, top-up, data tool choice or market-size claim | Docs 03 to 10, `coverage_check.py` |
-| `email-waterfall` | Finding and verifying addresses for named buyers; a finder that finds nothing | Doc 05, `waterfall.py`, `finders.py`, `verify.py` |
+| `email-waterfall` | Finding and verifying email addresses for named buyers; a finder that finds nothing | Doc 05, `waterfall.py`, `finders.py`, `verify.py` |
 | `targeting-review` | The weekly check of which segments get sends | Doc 11 weekly routine |
 | `cold-email-checklist` | Every piece of cold copy before it loads | `skills/cold-email-checklist/scripts/score_email.py` |
 | `ats-hiring-signals` | Hiring signals from public job boards | Doc 07, `sources/ats_boards.py` |
@@ -71,18 +68,21 @@ cp -r skills/* .claude/skills/
 git add .claude/skills && git commit -m "Add lead engine skills"
 ```
 
-Start a new Claude Code session after you copy them. Check that they loaded: ask "which skills do you have for lead
-generation?" or type `/` and look for the skill names. To run one by name: "use the email-waterfall skill on
-out/people.csv".
+1. Start a new Claude Code session after you copy the skills.
+2. Ask "which skills do you have for lead generation?", or type `/` and look for the skill names.
+3. Run a skill by name, for example "use the email-waterfall skill on out/people.csv".
 
 ## Make them yours
+
+The templates are generic. Replace the placeholders, add your own house rules and keep the structure.
 
 1. Replace the price tables with your own plans and the date you read each vendor page.
 2. Add your segments and personas to `lead-gen-stack` and `targeting-review`.
 3. Add your banned words and opt-out line to `cold-email-checklist` and to `BANNED` in `score_email.py`.
 4. Point the file paths at your engine folder.
 5. Add your own pitfalls after each run.
-6. Keep secrets out: a skill names the env var (`MILLIONVERIFIER_API_KEY`), never the value.
+
+Keep secrets out of every skill. A skill names the env var (`MILLIONVERIFIER_API_KEY`), never the value.
 
 ## Writing new skills
 
@@ -90,18 +90,18 @@ Write a skill when you have done a multi-step process twice and expect to do it 
 engine: reply triage, campaign launch checklist, inbox health check, list rescue (old leads re-verified), sequencer
 lead archive.
 
-Rules that keep skills useful:
+Follow these rules for each new skill.
 
 - Write steps as behaviour ("rank segments by interested replies per 1,000 sends"). A model tends to repeat a
   list of prohibitions back in its output.
-- Give exact commands and the output to expect, so a smaller model can run the skill without context.
+- Give exact commands and the output to expect. A smaller model can then run the skill with no other context.
 - Put measured numbers in with their source and date ("one operator, Oct 2026, n=4,803").
 - Keep each skill under about 300 lines. Move long reference tables to a second file in the folder and link them.
 - Any step that spends money or sends email stops for a person's yes.
 
 ## Skills and agents together
 
-The orchestrator session (doc 11) loads a skill and hands one task to a subagent with the skill named in the brief:
+The orchestrator session (doc 11) loads a skill and gives one task to a subagent. Name the skill in the brief.
 
 ```
 Use the data-vendor-pilot skill. The new key is AIARK_API_KEY. Test set: fit companies from the last 30 days with

@@ -1,22 +1,26 @@
 # 03 Company sources
 
-No single source covers a market. Each company layer the engine uses or has evaluated is listed below with what it
-reaches, what it costs and how to run it.
+You get a company list that reaches your whole market, with the cost of each part. Each company source layer adds
+companies that the other layers miss, at a known price and with a run command.
 
-Prices were read on 25 October 2026 unless a line says otherwise. "Vendor reports" marks a vendor's own figure.
-"Third-party" marks a price read from a reseller or review site.
+In this doc:
+
+- [The coverage rule](#the-coverage-rule)
+- [The layers](#the-layers)
+- [Procedure: build a list from every layer](#procedure-build-a-list-from-every-layer)
+- [Pitfalls](#pitfalls)
 
 ## The coverage rule
 
 1. Write the cell in one line before you start: segment, persona, countries, size band, offer, target campaign.
 2. Give every layer below a row count for that cell, or the line "not applicable: <reason>".
-3. Run the free layers in full first. Spend money only on a gap the coverage check measured.
+3. Run the free layers in full first. Spend money only on a gap that the coverage check measured.
 4. Keep one industry and one persona per list. A campaign that mixes them cannot use same-industry proof.
 
-### Size band and contacts per company
+### Size band and buyers per company
 
-The reference config uses 8 to 500 staff. Above 500, buying committees and procurement change how deals close. Below 8,
-most companies cannot pay for a B2B service. Inside the band:
+The reference config uses 8 to 500 staff. Above 500, buying committees and procurement change how deals close. Below
+8, most companies cannot pay for a B2B service. Inside the band, email these buyers:
 
 | Staff | Who to email | Why |
 |---|---|---|
@@ -27,6 +31,9 @@ most companies cannot pay for a B2B service. Inside the band:
 Treat 251 to 500 as its own segment with its own copy. Set the bands in `config.json` (`people.bands`).
 
 ## The layers
+
+Prices were read on 25 October 2026 unless a line gives another date. "Vendor reports" marks a vendor's own figure.
+"Third-party" marks a price read from a reseller or review site.
 
 ### Database search
 
@@ -45,8 +52,7 @@ Treat 251 to 500 as its own segment with its own copy. Set the bands in `config.
 | DiscoLike | Lookalikes from up to 10 seed domains; company profiles by domain | One pilot, Dec 2026: 5 positive-reply seeds and 50 records gave 22 new queued companies (44% usable); 30 profile lookups gave 8 usable (27%) | Starter $99 a month for 28,000 records; pay as you go $5 per 1,000 new records (docs read 14 Dec 2026). A repeat record is free inside the billing window | `GET https://api.discolike.com/v1/discover?domain=a.com&domain=b.com&max_records=50`. The API rejects unknown parameter names |
 | Ocean.io | Lookalikes from seed domains | Not tested | Third-party: about $0.071 a credit from 750 credits (about $53 a month); 0.2 credits a result | `POST https://api.ocean.io/v3/search/companies` with `lookalikeDomains` |
 
-Seed lookalike searches with the companies that replied with interest. They show who wants what you sell this
-quarter.
+Use the companies that replied with interest as lookalike seeds. They show who wants what you sell this quarter.
 
 ### Public registers
 
@@ -61,8 +67,8 @@ quarter.
 | USAspending | Small businesses that won a federal contract in the last 30 days, with amount and agency | One dry run, 30 Nov 2026: 182 awards, 141 recipients, 27 websites found | Free, no key. Matching the legal name to a website is weak; SAM.gov entity data (free key) fixes it |
 | Trade registers | Licensed trades by region (for local-business markets) | Varies | Free in most countries |
 
-A new licence is a dated signal. A newly licensed firm has to build its go-to-market next. Doc 07 covers the line
-it writes.
+A new licence is a signal. A newly licensed firm must build its go-to-market next. Doc 07 gives the email line for
+this signal.
 
 ### Hiring
 
@@ -109,20 +115,20 @@ it writes.
 ## Procedure: build a list from every layer
 
 1. Write the cell line at the top of the build folder's README.
-2. Check balances and keys before you plan. Read real balances from the vendor APIs (doc 09), never from memory.
-3. Run every company layer, free layers first. Save each as `raw/<layer>.csv` with `company`, `domain` and
-   `source` columns. For a layer you skip, write "not applicable: <reason>".
-4. Merge and dedupe by domain. Keep every source per domain in an `n_sources` column, because overlap shows layer
+2. Check balances and keys before you plan. Read the real balances from the vendor APIs (doc 09).
+3. Run every company layer, free layers first. Save each layer as `raw/<layer>.csv` with `company`, `domain` and
+   `source` columns. For a skipped layer, write "not applicable: <reason>".
+4. Merge and dedupe by domain. Keep every source per domain in an `n_sources` column. The overlap shows layer
    quality.
 5. Run exclusions before any paid call (doc 08).
-6. Run the free fit check (homepage read) before any credits.
+6. Run the free fit check (a homepage read) before you spend any credits.
 7. Name buyers with the size-band rule (doc 04).
-8. Find emails with the waterfall (doc 05). Write the method in `email_source` on every row.
-9. Verify within 14 days of upload (doc 06).
-10. Run `reference/coverage_check.py` with every layer you ran. Paste its output in the README: rows per source,
-    domains found by only one source, overlap, exclusion hits, and the gap to your market file.
-11. Name the biggest gap and the layer that closes it. If that layer costs money, write an itemised cost table
-    (one-time, monthly, renewal, first invoice) and get the budget owner's yes before anyone buys.
+8. Find email addresses with the waterfall (doc 05). Write the method in `email_source` on every row.
+9. Verify each email address within 14 days of upload (doc 06).
+10. Run `reference/coverage_check.py` with every layer you ran. Paste its output in the README.
+11. Name the biggest gap and the layer that closes it.
+12. If that layer costs money, write an itemised cost table: one-time, monthly, renewal, first invoice.
+13. Get the budget owner's yes before anyone buys.
 
 ```bash
 python3 reference/coverage_check.py \
@@ -130,24 +136,25 @@ python3 reference/coverage_check.py \
   --tam data/market.csv --exclude data/exclude_domains.txt --expect apollo,registers,ats,events
 ```
 
-Expected: one line per source with rows and unique domains, an overlap table, the exclusion hit count, the market
-gap, and exit code 0. Exit code 1 means an expected layer has no file.
+Expected: one line per source with rows and unique domains (found by that source only), and an overlap table. The
+output also gives the exclusion hit count and the gap to your market file. Exit code 0 means success. Exit code 1
+means an expected layer has no file.
 
 ## Pitfalls
 
 - Register files keep closed firms. Count active statuses only. On 15 Dec 2026, 1,174 of 3,612 FCA rows were active;
   the rest had statuses such as "Cancelled" and "Revoked".
-- Database tag counts overstate a market. One run on 26 Nov 2026: a sector tag counted 7,539 people at 2,415 firms.
-  A domain could be confirmed for 47% of firms, 47% of the sites read did not sell the tagged service, and the free
-  email path found an address at 1 firm in 3. Result: 149 verified leads. Quote tag counts as an upper bound and
-  plan on about 6% of tagged firms becoming a lead.
+- Database tag counts overstate a market. In one run on 26 Nov 2026, a sector tag counted 7,539 people at 2,415
+  firms. The engine confirmed a domain for 47% of firms. 47% of the sites read did not sell the tagged service. The
+  free email path found an email address at 1 firm in 3. Result: 149 verified leads. Quote tag counts as an upper
+  bound, and plan on about 6% of tagged firms becoming a lead.
 - Namesakes. A domain lookup can return another company with a similar name. A third-party database once mapped a
-  company to the wrong domain, and a broad tag such as "tokenization" returned card-tokenization firms. Read the
+  company to the wrong domain. A broad tag such as "tokenization" returned card-tokenization firms. Read the
   homepage before you spend on a domain.
 - Agencies pass size filters. Sales outsourcing firms post SDR jobs. Run the agency and competitor filter on every
   path.
-- Board industry tags are loose. A VC board listed a company owned by a large payments group, a closed company, a
-  company outside the sector, a fund and a job-board network as companies. Check each row.
+- Board industry tags are loose. One VC board listed a fund and a job-board network as companies. It also listed a
+  closed company, a company outside the sector and a company owned by a large payments group. Check each row.
 - The same company appears under two names (a product name and a legal name). Dedupe by domain, then by
   normalised name.
 - Some feeds and pages answer 403 to data-centre IP ranges. Test each source from the server that runs the cron.

@@ -1,21 +1,29 @@
 # 09 API setup
 
-One block per API: what it does in the engine, where to sign up, the plan to start on, how to get the key, the
-environment variable, a test call with a placeholder key, the expected answer, rate limits and gotchas.
+You get a tested key for each API before any job calls it. Every API follows the same setup: sign up, store the
+key in an environment variable, run the test call and compare the answer.
 
-Before you start:
+In this doc:
+
+- [Company and people search](#company-and-people-search)
+- [Email finders](#email-finders)
+- [Verification and the sequencer](#verification)
+- [Fit check model and alerts](#fit-check-model)
+- [After the keys](#after-the-keys)
+
+## Before you start
 
 1. Copy `reference/.env.example` to `reference/.env` and run `chmod 600 .env`.
 2. Load it into your shell for the test calls: `set -a; . ./.env; set +a`.
 3. Run each test call once. Expect the answer shape shown. Fix a key before you wire it in.
-4. A person with authority to buy creates each account and accepts each vendor's terms. Agents never sign up.
+4. Let a person with authority to buy create each vendor account and accept each vendor's terms. Agents never sign
+   up.
 
-Endpoints were read from vendor docs between October and December 2026 (dates per block). Vendors change them:
-read the docs page before the first live call. Prices: doc 10.
+The endpoints come from vendor docs read between October and December 2026 (dates per block). Vendors change them,
+so read the docs page before the first live call. Prices are in doc 10.
 
-A note on keys in URLs: a few vendors take the key as a query parameter. The test calls below pass those keys
-through `--data-urlencode name@<(printf '%s' "$VAR")`, which reads the value from a file descriptor. That keeps
-the key out of the process list and out of shell history.
+A few vendors take the key as a query parameter. For those, the test calls read the key from a file descriptor with
+`--data-urlencode name@<(printf '%s' "$VAR")`. The key then stays out of the process list and out of shell history.
 
 ---
 
@@ -38,9 +46,9 @@ the key out of the process list and out of shell history.
   ```
 - **Expect:** `{"people":[{"id":"...","first_name":"...","last_name_obfuscated":"Gi***t","title":"...","has_email":true,...}],"total_entries":12}`
 - **Rate limits:** per plan, per minute, hour and day; your account's API usage page shows them.
-- **Gotchas:** out of credits answers HTTP 422 on company search, enrich, reveal and job postings. Some searches you
-  expect to be free bill credits; probe one call and read the credit balance before a bulk job. The free search
-  masks last names (doc 04). Tag counts overstate a market (doc 03).
+- **Gotchas:** with no credits left, company search, enrich, reveal and job postings answer HTTP 422. Some searches
+  that you expect to be free use credits. Run one call and read the credit balance before a bulk job. The free
+  search masks last names (doc 04). Tag counts overstate a market (doc 03).
 
 ### Exa
 
@@ -56,8 +64,8 @@ the key out of the process list and out of shell history.
   ```
 - **Expect:** `{"requestId":"...","results":[{"id":"...","title":"...","url":"https://..."}],"costDollars":{"total":0.007}}`
 - **Rate limits:** 10 requests a second.
-- **Gotchas:** `category: "company"` rejects `startPublishedDate` with HTTP 400; filter on the round date in the
-  answer. Out of credits answers 402. Websets bill separately from search.
+- **Gotchas:** `category: "company"` rejects `startPublishedDate` with HTTP 400. Filter on the round date in the
+  answer. With no credits left, the API answers 402. Websets bill separately from search.
 
 ### AI Ark
 
@@ -90,9 +98,9 @@ the key out of the process list and out of shell history.
   ```
 - **Expect:** a JSON array of `{"domain":"...","name":"...","similarity":87}`; headers `X-Total-Count` and
   `X-Applied-Filters`.
-- **Gotchas:** billed per new record; the request is priced at `max_records` before it runs (403
-  `INSUFFICIENT_BALANCE` when it does not fit). The API rejects unknown parameter names. Pass up to 100 known
-  domains in `exclude_domain` so you do not pay for companies you hold.
+- **Gotchas:** DiscoLike bills per new record. It prices the request at `max_records` before it runs and answers 403
+  `INSUFFICIENT_BALANCE` when the balance does not cover it. The API rejects unknown parameter names. Pass up to 100
+  known domains in `exclude_domain` so you do not pay for companies you hold.
 
 ### Ocean.io
 
@@ -119,8 +127,8 @@ the key out of the process list and out of shell history.
     --data-urlencode "LOOKUP=example.com" --data-urlencode "NOPII=yes" --data-urlencode "NOMETA=yes"
   ```
 - **Expect:** `{"Results":[{"Result":{"Paths":[{"Technologies":[{"Name":"...","Tag":"..."}]}]}}],"Errors":[]}`
-- **Gotchas:** the API version number in the path (v27 in the 12 Dec 2026 docs) changes; read the docs for the current one. The Lists API (all
-  sites running a tool) needs a paid plan. The free API returns tag counts only.
+- **Gotchas:** the API version number in the path changes (v27 in the 12 Dec 2026 docs). Read the docs for the
+  current one. The Lists API (all sites running a tool) needs a paid plan. The free API returns tag counts only.
 
 ### UK Companies House
 
@@ -136,8 +144,8 @@ the key out of the process list and out of shell history.
   ```
 - **Expect:** `{"items":[{"title":"...","company_number":"...","company_status":"active","company_type":"ltd"}],"total_results":...}`
 - **Rate limits:** 600 calls per 5 minutes.
-- **Gotchas:** HTTP Basic auth with the key as the user name and an empty password (the test builds that header). `company_type` tells you whether
-  PECR treats the firm as a corporate subscriber (doc 08).
+- **Gotchas:** auth is HTTP Basic, with the key as the user name and an empty password. The test call builds that
+  header. `company_type` tells you whether PECR treats the firm as a corporate subscriber (doc 08).
 
 ### SEC EDGAR (Form D)
 
@@ -151,7 +159,7 @@ the key out of the process list and out of shell history.
 - **Expect:** fixed-width lines: form type, company name, CIK, date filed, file path. Each Form D filing folder
   holds a `primary_doc.xml` with `relatedPersonsList`.
 - **Rate limits:** under 10 requests a second.
-- **Gotchas:** many Form D filers are pooled investment funds; drop them by industry group. No index file exists
+- **Gotchas:** many Form D filers are pooled investment funds. Drop them by industry group. No index file exists
   for weekends and holidays.
 
 ### Licence registers (FCA, ESMA, FINTRAC, EBA)
@@ -166,9 +174,9 @@ the key out of the process list and out of shell history.
   ```
 - **Expect:** CSV headers (ESMA: `ae_competentAuthority,ae_homeMemberState,ae_lei_name,...`); for EBA, JSON naming
   the latest zip.
-- **Gotchas:** files move. The ESMA folder name is a date; scrape the link from the MiCA page if it 404s. FINTRAC is
-  cp1252 with header cells that span lines. The FCA's official API needs a free key and has no date filter; the
-  daily CSVs do the job.
+- **Gotchas:** files move. The ESMA folder name is a date. If the file answers 404, scrape the link from the MiCA
+  page. FINTRAC is cp1252 with header cells that span lines. The FCA's official API needs a free key and has no
+  date filter. Use the daily CSVs.
 
 ### ATS job boards
 
@@ -188,8 +196,8 @@ the key out of the process list and out of shell history.
 ### Google Places API (New)
 
 - **Role:** local businesses with website and phone, for local-business markets.
-- **Sign up:** Google Cloud console. Create a project, enable "Places API (New)", create an API key, restrict it to
-  that API, and set a budget alert.
+- **Sign up:** Google Cloud console. Create a project and enable "Places API (New)". Create an API key and restrict
+  it to that API. Set a budget alert.
 - **Env:** `GOOGLE_PLACES_API_KEY`
 - **Test:**
   ```bash
@@ -316,7 +324,7 @@ the key out of the process list and out of shell history.
 
 ### MillionVerifier
 
-- **Role:** the first check on every address, inside the guess loop.
+- **Role:** the first verifier check on every email address, inside the guess loop.
 - **Sign up:** https://www.millionverifier.com. Small free trial credit.
 - **Start on:** the 10,000-check pack ($39; read 25 Oct 2026).
 - **Key:** dashboard, API.
@@ -328,7 +336,7 @@ the key out of the process list and out of shell history.
     --data-urlencode "email=someone@example.com" --data-urlencode "timeout=10"
   ```
 - **Expect:** `{"credits":9876}`; then `{"email":"someone@example.com","result":"invalid","resultcode":...,"free":false,"role":false,"credits":9875}`
-- **Gotchas:** the key travels in the query string: never log full URLs (`common.redact` strips keys from errors).
+- **Gotchas:** the key travels in the query string. Never log full URLs (`common.redact` strips keys from errors).
   Unknown and unresolved catch-all answers are not charged (vendor).
 
 ### OmniVerifier
@@ -362,8 +370,8 @@ the key out of the process list and out of shell history.
 - **Expect:** a JSON array of campaigns with `id`, `name`, `status`.
 - **Upload:** `POST /api/v1/campaigns/{campaign_id}/leads` with up to 100 leads, and settings that keep the
   global block list, the unsubscribe list and cross-campaign dedupe on (`reference/lead_engine.upload`).
-- **Gotchas:** each plan has a contact storage limit; archive finished leads before you delete them. Keep open and
-  click tracking off for cold email. Create new campaigns as drafts; a person starts them.
+- **Gotchas:** each plan has a contact storage limit. Archive finished leads before you delete them. Keep open and
+  click tracking off for cold email. Create new campaigns as drafts. A person starts them.
 
 ---
 
@@ -403,8 +411,8 @@ the key out of the process list and out of shell history.
 
 ### Slack
 
-- **Sign up:** create a Slack app, turn on Incoming Webhooks, add one to your alerts channel.
-- **Env:** `SLACK_WEBHOOK_URL` (the URL is the secret: keep it in `.env` only)
+- **Sign up:** create a Slack app and enable Incoming Webhooks. Add one webhook to your alerts channel.
+- **Env:** `SLACK_WEBHOOK_URL` (the URL is the secret, so keep it in `.env` only)
 - **Test:**
   ```bash
   curl -s -X POST -H "Content-Type: application/json" -d '{"text":"lead engine test"}' "$SLACK_WEBHOOK_URL"

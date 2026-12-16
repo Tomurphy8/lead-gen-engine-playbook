@@ -1,20 +1,21 @@
 ---
 name: cold-email-checklist
-description: A 10-point cold email checklist plus house rules, deliverability rules for step 1, and personalisation rules, with a scoring script. Use every time cold email or outbound copy is written, edited, reviewed or loaded into a sequencer: new versions, follow-ups, subject lines, spintax, client sequences, LinkedIn notes.
+description: Scores each cold email against a 10-point checklist and house rules before it loads into a sequencer; use it for new versions and follow-ups.
 ---
 
 # Cold Email Checklist
 
-Every cold email scores at least 8 of 10 before it goes live. Six points are checked by
-`scripts/score_email.py`; four need a person. House rules and deliverability rules apply on top and must all pass.
+Every cold email scores at least 8 of 10 before it goes live. `scripts/score_email.py` scores six points, and a
+person scores the other four. House rules and deliverability rules apply on top, and every rule must pass.
 
-Source of the 10 points: a public cold email course shared on X by @coldemailchris (Oct 2026), summarised here in
-our own words. Results he quotes are his own, self-reported.
+The 10 points come from a public cold email course that @coldemailchris shared on X (Oct 2026). This skill
+summarises them in our own words. The results he quotes are his own and self-reported.
 
 ## When to Use
-- Before any version is loaded into the sequencer.
-- When drafting follow-ups, subject lines, LinkedIn notes or client copy.
-- When a version's reply rate drops: rewrite in the same structure with new wording.
+- Before you load any version into the sequencer.
+- When you write or edit cold email or outbound copy: follow-ups, subject lines, spintax, client sequences,
+  LinkedIn notes.
+- When a version's reply rate drops. Rewrite it in the same structure with new wording.
 
 ## Quick Reference: the 10 points
 | # | Point | How to pass | Checked by |
@@ -49,10 +50,11 @@ our own words. Results he quotes are his own, self-reported.
 Campaign settings: plain text, open and click tracking off, stop on reply.
 
 ## Personalisation rules
-- Use AI at the data step (summarise the site, score fit, pull one fact). Keep the template fixed. No AI-written
-  first lines.
+- Use AI at the data step: summarise the site, score fit, pull one fact. Keep the template fixed. Do not let AI
+  write first lines.
 - At most 5 variables an email, 3 a sentence, none twice, none inside spintax.
-- Every variable needs a fill rate. Under 100%: rewrite so the sentence reads without it, or split the list.
+- Measure the fill rate of every variable. Under 100%, rewrite the sentence so it reads without the variable, or
+  split the list.
 - QA the filled emails before they send. Pause any lead with an empty variable.
 
 ## Segment research card (before segment-specific lines)
@@ -64,26 +66,25 @@ Campaign settings: plain text, open and click tracking off, stop on reply.
 
 ## Procedure
 1. Pick the segment and persona (point 3) and the first offer (point 2).
-2. Write the first line first: it is the preview.
+2. Write the first line first. The first line is the preview.
 3. Cut to under 65 words, then try for 45.
 4. Add spintax to every sentence (not to numbers, names or variables).
 5. Score it:
    ```bash
    python3 scripts/score_email.py --subject "records" --body-file email.txt
    ```
-   Expected: `automatic points: 6/6`, every rule PASS, no WARN lines, then four JUDGE lines. Exit code 0 means the
-   automatic part passed (5+ of 6 and no FAIL).
+   Expected: `automatic points: 6/6`, every rule PASS, no WARN lines, then four JUDGE lines. Exit code 0 means
+   the automatic part passed (5+ of 6 and no FAIL).
 6. Answer the four JUDGE points in writing next to the draft. Total must be 8+ of 10.
 7. Show the drafts with scores to the copy owner before loading.
-8. Load. Judge versions at about 1,000 people reached; never cut one earlier.
+8. Load the version. Judge each version after it reaches about 1,000 people. Do not cut a version earlier.
 
 ## Pitfalls
-- Counting the sign-off and opt-out line in the word count: the script drops them.
+- Do not count the sign-off and the opt-out line in the word count. The script drops them.
 - A variable inside spintax breaks the subject in some sequencers.
 - A researched variable with no fallback breaks the sentence for some leads.
 - Proof from another industry reads as "they did not look us up". Leave it out.
-- A sample offer that asks for a reply but not a call gets replies without meetings. Pair it with a call ask after
-  the yes.
+- A sample offer that asks for a reply and no call gets replies without meetings. Ask for a call after the yes.
 
 ## Verification
 - The script prints 5/6 or 6/6 with no FAIL for every version loaded.

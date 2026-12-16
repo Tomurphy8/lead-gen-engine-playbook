@@ -1,14 +1,42 @@
 # 10 Pricing
 
-Every price the engine depends on, then two budgets: a starter budget of about $150 a month and a scale budget of
-about $530 a month, each with its expected output and cost per verified lead.
+You get a monthly budget with its expected output and its cost per verified lead. Each price line carries a read
+date and a source label, and two budgets turn those prices into leads.
 
-Labels:
+In this doc:
+- [What to expect](#what-to-expect)
+- [Full cost table](#full-cost-table)
+- [Starter budget: about $150 a month](#starter-budget-about-150-a-month)
+- [Scale budget: about $530 a month](#scale-budget-about-530-a-month)
+- [From cost per lead to cost per meeting](#from-cost-per-lead-to-cost-per-meeting)
+- [Hidden costs to watch](#hidden-costs-to-watch)
+
+## What to expect
+
+Figures marked "measured" are one operator's results, October to December 2026, on B2B companies of 8 to 500
+staff. Use them as a starting point for your own pilot. Your market, titles and countries change them.
+
+| Measure | Planning range | Basis |
+|---|---|---|
+| Verified leads per 100 fit companies, free steps only | 10 to 20 | Measured: about 15 per 100 in free mode (Oct 2026) |
+| Verified leads per 100 fit companies, with paid finders | 25 to 35 | Estimate from published finder rates on the rows the free path missed |
+| Verifier checks per person on the pattern step | 2 to 3 | Measured |
+| Cost per verified lead, free steps | $0.01 to $0.03 | Estimate: about 2.5 checks at $0.0039 plus a page read |
+| Cost per verified lead, blended with paid finders | $0.05 to $0.15 | Worked examples in the two budgets below |
+| Share of verifier results that are catch-all | about 20% | Measured: 6,355 results, Oct 2026 |
+| Verified email addresses that fail again 80 days later | about 7% | Measured: 7.3% of 4,803 |
+| Bounce rate after re-verifying within 14 days of send | under 2% | Target. Pause a campaign above it (doc 06) |
+| Starter running cost | about $150 a month | [Starter budget](#starter-budget-about-150-a-month) |
+
+## Price labels
+
 - "Vendor": read on the vendor's own page on the date shown.
-- "Third-party": read on a reseller or review site, not the vendor.
-- "Estimate": arithmetic or a planning figure; the basis is stated.
+- "Vendor reports": a figure that a vendor publishes about itself.
+- "Third-party": read on a reseller or review site.
+- "Competitor-run": a benchmark from a company that sells a competing finder.
+- "Estimate": arithmetic or a planning figure, with its basis stated.
 
-All prices are USD unless marked. Check every vendor page before you buy. Prices change and plans get renamed.
+All prices are USD unless marked. Prices change and plans get new names. Check every vendor page before you buy.
 
 ## Full cost table
 
@@ -97,7 +125,8 @@ For a team that sends from 6 inboxes and wants about 600 verified leads a month.
   fit companies (doc 05), so that gives about 1,100 named buyers.
 - Free steps: 30% of 1,100 = 330 verified, using about 2,750 checks (doc 02 assumptions).
 - Icypeas on the other 770: 40% found = 308 credits; 85% pass re-verification = 262.
-- Total: about 590 verified leads, about 30 per 100 fit companies (inside the README range of 25 to 35).
+- Total: about 590 verified leads, about 30 per 100 fit companies (inside the planning range of 25 to 35 in
+  [What to expect](#what-to-expect)).
 
 ### Cost per verified lead
 

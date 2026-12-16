@@ -1,123 +1,80 @@
 # Lead Gen Engine Playbook
 
-A guide and template for a B2B lead generation engine. The engine pulls companies with a dated reason to buy from
-several sources and names the buyer at each one. It finds and verifies the email address through a waterfall of
-sources, removes everyone you must not contact, and loads the rest into your sequencer with the signal behind each
-email.
+You get a steady list of the right buyers, with verified email addresses, at companies that have a reason to buy now.
 
-The method comes from one operator's live system, run on a small Linux server from October to December 2026 for
-B2B outbound into payments, fintech and software companies. This repo holds the method, the decisions behind it,
-the vendor prices read at the time, reference code and Claude Code skills. It holds no lead data, no keys and no
-client information.
+The engine finds each company, buyer and email address, removes people you must not contact and loads the rest into
+your sending tool.
 
-## Who this is for
+## How it works
 
-- Sales and SDR leaders who want more verified contacts per dollar and fewer bounces.
-- RevOps and GTM engineers who build or own the list pipeline.
-- Founders who run outbound themselves and want the daily list work to run on a schedule.
-- Anyone deciding between "buy one more data tool" and "build a pipeline around several".
-
-## The engine on one page
+1. Find companies with a reason to buy now: a new licence, a job post, a funding round or an event.
+2. Remove companies that do not fit your market, and the ones you must not contact, such as customers and partners.
+3. Find the right person at each company.
+4. Find the email address and verify it. Free methods run first. Paid email finders run only when free methods fail.
+5. Load each lead into your sending tool, with the reason to buy in the first line of the email.
+6. Send replies and opt-outs back to the do-not-contact lists, so the next run skips those people.
 
 ```mermaid
 flowchart LR
-    subgraph S[Company sources]
-        A1[Apollo company search]
+    subgraph S[Where companies come from]
+        A1[Company database]
         A2[Licence registers]
-        A3[ATS job boards]
-        A4[Funding feeds]
-        A5[Exa search and lookalikes]
-        A6[Event exhibitor lists]
+        A3[Job posts]
+        A4[Funding news]
+        A5[Web search and lookalikes]
+        A6[Event lists]
     end
-    S --> Q[(One queue of companies with a dated signal)]
-    Q --> X1{Exclusions and cooldown}
-    X1 -->|pass| FIT{Free fit check}
-    FIT -->|fit| PPL[People: Apollo free search, team pages, registers]
-    PPL --> WF[Email waterfall: pattern, verify, paid finders]
-    WF --> V{Verified and kept?}
-    V -->|ok| X2{Email exclusions and dedupe}
-    V -->|catch-all on a proven pattern| CA[Catch-all campaign]
-    X2 --> SEQ[Sequencer campaign]
-    SEQ --> R[Reply handling]
-    R --> CRM[(CRM and suppression lists)]
+    S --> Q[(One list of companies, each with a dated reason)]
+    Q --> X1{Do not contact?}
+    X1 -->|clear| FIT{Fits your market?}
+    FIT -->|yes| PPL[Find the right person]
+    PPL --> WF[Find the email address]
+    WF --> V{Verified?}
+    V -->|yes| X2{Opted out or duplicate?}
+    V -->|catch-all domain, known pattern| CA[Catch-all campaign]
+    X2 --> SEQ[Main campaign]
+    SEQ --> R[Replies]
+    R --> CRM[(CRM and do-not-contact lists)]
     CRM -.feeds.-> X1
 ```
 
-Free reads fill the queue. Cheap checks remove bad rows before anything costs money. Paid steps run only on named
-buyers at fit companies that the free steps missed. Replies and unsubscribes go back into the exclusion layer, so
-the next run skips those people.
+## What it costs
 
-## Why use several sources
+- Starter: about $150 a month for about 600 verified leads from 6 inboxes.
+- Scale: about $530 a month for about 3,000 verified leads.
+- Cost per verified lead, all costs included: $0.26 at starter and $0.18 at scale.
 
-One database covers part of a market. In one operator's October 2026 test, the same tool gave a verified lead at
-12% of companies under payments tags and at 2.5% under crypto tags. Companies found through hiring signals gave a
-verified lead 36% of the time.
+## Where to start
 
-Each source reaches companies the others miss, and each email finder fails on a different set of people. The
-engine runs them in cost order and records which layer produced each row. You can then see where your coverage
-comes from and what it costs. `docs/02-why-not-just-apollo-or-findymail.md` has the
-cost math.
-
-## What to expect
-
-Figures marked "measured" are one operator's measured results, October to December 2026, on B2B companies of 8
-to 500 staff. Treat them as a starting point for your own pilot. Your market, titles and countries will move them.
-
-| Measure | Planning range | Basis |
-|---|---|---|
-| Verified leads per 100 fit companies, free steps only | 10 to 20 | Measured: about 15 per 100 in free mode (Oct 2026) |
-| Verified leads per 100 fit companies, with paid finders | 25 to 35 | Estimate from published finder rates on the rows the free path missed |
-| Verifier checks per person on the pattern step | 2 to 3 | Measured |
-| Cost per verified lead, free steps | $0.01 to $0.03 | Estimate: about 2.5 checks at $0.0039 plus a page read |
-| Cost per verified lead, blended with paid finders | $0.05 to $0.15 | Worked example in `docs/10-pricing.md` |
-| Share of verifier results that are catch-all | about 20% | Measured: 6,355 results, Oct 2026 |
-| Verified addresses that fail again 80 days later | about 7% | Measured: 7.3% of 4,803 |
-| Bounce rate after re-verifying within 14 days of send | under 2% | Target. Pause a campaign above it (doc 06) |
-| Starter running cost | about $150 a month | `docs/10-pricing.md` |
-
-## Map of the docs
-
-| Doc | Read it when you want to |
+| If you want to... | Read |
 |---|---|
-| [01 Architecture](docs/01-architecture.md) | See the whole pipeline, the waterfall and the daily schedule as diagrams |
-| [02 Why not just Apollo or Findymail](docs/02-why-not-just-apollo-or-findymail.md) | Compare one tool with the engine on coverage, cost, catch-alls, signals and lock-in |
-| [03 Company sources](docs/03-company-sources.md) | Pick the sources that reach your market and count it, with tag counts as an upper bound |
-| [04 People sources](docs/04-people-sources.md) | Name the right buyer, including when a database hides the last name |
-| [05 Email waterfall](docs/05-email-waterfall.md) | Find addresses in cost order and stop at the first verified one |
-| [06 Verification](docs/06-verification.md) | Verify, handle catch-alls, and re-verify before send |
-| [07 Signals](docs/07-signals.md) | Add a dated reason to every email: hiring, funding, licences, events, tech changes, on-chain |
-| [08 Exclusions and compliance](docs/08-exclusions-and-compliance.md) | Keep customers, partners and opt-outs out; meet GDPR, PECR and CAN-SPAM |
-| [09 API setup](docs/09-api-setup.md) | Get each key, test it with curl, and know the limits |
-| [10 Pricing](docs/10-pricing.md) | Build a starter budget and a scale budget, with cost per verified lead |
-| [11 Automation and agents](docs/11-automation-and-agents.md) | Run it on cron with caps, kill switches and alerts; let Claude Code agents do the daily work |
-| [12 Claude skills](docs/12-claude-skills.md) | Install the skill templates in `skills/` |
-| [13 Runbook](docs/13-runbook.md) | Set it up on day one, then run the daily, weekly and monthly routine |
+| Decide between one data tool and this engine | [02 Why not just Apollo or Findymail](docs/02-why-not-just-apollo-or-findymail.md) |
+| See the whole engine as diagrams | [01 Architecture](docs/01-architecture.md) |
+| Find more companies in your market | [03 Company sources](docs/03-company-sources.md) |
+| Name the right buyer at each company | [04 People sources](docs/04-people-sources.md) |
+| Find email addresses at the lowest cost | [05 Email waterfall](docs/05-email-waterfall.md) |
+| Keep bounces low | [06 Verification](docs/06-verification.md) |
+| Give every email a dated reason to buy | [07 Signals](docs/07-signals.md) |
+| Keep customers and opt-outs out, and meet GDPR, PECR and CAN-SPAM | [08 Exclusions and compliance](docs/08-exclusions-and-compliance.md) |
+| Get and test each API key | [09 API setup](docs/09-api-setup.md) |
+| See expected results and plan a budget | [10 Pricing](docs/10-pricing.md) |
+| Run it every day with caps and alerts, or let agents do the daily work | [11 Automation and agents](docs/11-automation-and-agents.md) |
+| Install the Claude Code skills | [12 Claude skills](docs/12-claude-skills.md) |
+| Set it up on day one, then run the daily routine | [13 Runbook](docs/13-runbook.md) |
+| Read or copy the code | [`reference/`](reference/README.md) |
+| Copy the skill templates | [`skills/`](skills/) |
 
-Code: [`reference/`](reference/README.md). Skills: [`skills/`](skills/).
+## Where the method comes from
 
-## Quick start
+One operator ran this engine on a small Linux server from October to December 2026, for B2B outbound into payments,
+fintech and software companies. Prices carry their read date, mostly 25 October 2026.
 
-1. Read `docs/13-runbook.md` section 1 and follow the numbered steps.
-2. Start with the free layers: registers, ATS boards, funding feeds, Apollo free people search, pattern guesses
-   with MillionVerifier. Budget: one MillionVerifier pack.
-3. Run a dry run, then 20 live companies, then read the counts per step.
-4. Add a paid finder only after the counts show where the free path stops. `skills/data-vendor-pilot` gives the
-   test.
+## What is in this repo
 
-## What is in this repo and what is not
-
-In: the method, the decision tables, vendor prices with read dates, reference code with placeholders, cron and
-systemd templates, skill templates.
-
-Out: lead lists, people data, reply text, exclusion list contents, keys, server addresses and any client or
-employer information. The `.gitignore` blocks `.env`, CSV files, `state/`, `logs/` and `data/`, so git ignores
-the data of a working install inside this folder.
-
-## Prices and vendor figures
-
-Every price in this repo carries its read date, mostly 25 October 2026. Check the vendor page before you buy.
-Labels: "vendor reports" marks a figure a vendor publishes about itself; "competitor-run" marks a benchmark from a
-company that sells a competing finder; "third-party" marks a price read from a reseller or review site.
+The repo holds the method, vendor prices, reference code with placeholders, cron and systemd templates and skill templates. It holds
+no lead lists, people data, reply text, exclusion lists, keys, server addresses, or client or employer information.
+The `.gitignore` blocks `.env`, CSV files, `state/`, `logs/` and `data/`, so git ignores the data of a working
+install inside this folder.
 
 ## Licence
 

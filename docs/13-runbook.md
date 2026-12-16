@@ -1,6 +1,13 @@
 # 13 Runbook
 
-Day-one setup, then the daily, weekly and monthly routine, then a troubleshooting table.
+You get a working engine after one day of setup and 14 to 21 days of inbox warm-up. After that, the routine takes
+about 15 minutes a day, 1 hour a week and 2 hours a month.
+
+## Start with the free layers
+
+Start with the free layers: registers, ATS boards, funding feeds, Apollo free people search and pattern guesses with
+MillionVerifier. The budget is one MillionVerifier pack. Read the counts per step after the first runs. Add a paid
+finder only after the counts show where the free path stops. `skills/data-vendor-pilot` gives the test.
 
 ## Day-one setup checklist
 
@@ -14,31 +21,33 @@ Plan about one working day for steps 1 to 14, then 14 to 21 days of inbox warm-u
 4. Create inboxes (2 to 3 a domain) and connect them to the sequencer. Start warm-up. Sends begin after 14 to 21
    days.
 5. Create a small Linux server and a service user (doc 11, Install).
-6. Clone your private fork, copy `reference/` into `/opt/lead-engine`, and run the tests:
+6. Clone your private fork and copy `reference/` into `/opt/lead-engine`. Run the tests:
    `python3 -m unittest discover -s tests`. Expect "OK".
-7. Copy `.env.example` to `.env`, set mode 600, and add the starter keys: MillionVerifier, Apollo (free plan), Exa
-   (free tier), Telegram or Slack, the sequencer. The budget owner creates each account.
+7. Copy `.env.example` to `.env` and set mode 600. Add the starter keys: MillionVerifier, Apollo (free plan), Exa
+   (free tier), Telegram or Slack, the sequencer. The budget owner creates each vendor account.
 8. Run each test call in doc 09 for the keys you hold. Fix any key that fails.
-9. Copy `config.example.json` to `config.json`. Set `icp`, `people.bands`, `budgets` (start at
-   `monthly_usd_total: 150`), the exclusion file paths, and `sequencer.campaign_id` and `sequencer.catch_all_campaign_id` (draft campaigns).
-   Leave `waterfall.paid_enabled` false.
+9. Copy `config.example.json` to `config.json`. Set `icp`, `people.bands` and `budgets` (start at
+   `monthly_usd_total: 150`). Set the exclusion file paths. Set `sequencer.campaign_id` and
+   `sequencer.catch_all_campaign_id` to draft campaigns. Leave `waterfall.paid_enabled` false.
 10. Run `python3 lead_engine.py status`. Expect every key you added to show "set".
-11. Run the free sources once as dry runs: `python3 -m sources.registers --dry-run`,
-    `python3 -m sources.funding_feeds --dry-run`, `python3 -m sources.exa_source --dry-run`,
-    `python3 -m sources.ats_boards --boards data/ats_boards.csv --dry-run`. Then run them live.
+11. Run each free source once as a dry run. Then run them live.
+    - `python3 -m sources.registers --dry-run`
+    - `python3 -m sources.funding_feeds --dry-run`
+    - `python3 -m sources.exa_source --dry-run`
+    - `python3 -m sources.ats_boards --boards data/ats_boards.csv --dry-run`
 12. Run `python3 lead_engine.py run --dry-run --max 20`. Read the plan. Then run live with `--max 10 --free-only`
     and no `--upload`. Open `out/leads-<date>.csv` and spot-check 5 rows by hand.
 13. Install the crontab (doc 11) with `--upload` removed from the engine line until the campaign is ready. Install
     the health check. Send a test alert.
-14. Write the copy, score it with `skills/cold-email-checklist`, and load it into the draft campaign. Campaign
-    settings: plain text, tracking off, stop on reply, daily cap per inbox 15.
+14. Write the copy. Score it with `skills/cold-email-checklist`. Load it into the draft campaign. Use these
+    campaign settings: plain text, tracking off, stop on reply, daily cap per inbox 15.
 15. After warm-up: run the upload review (doc 11, reviewer step). A person starts the campaign.
 16. Add `--upload` back to the engine cron line.
 
 ## Jobs you add to the reference code
 
-The crontab example names five jobs that this repo describes but does not ship, because each depends on your
-sequencer, your CRM and your sources:
+Write these five jobs yourself. The crontab example names them. Each job depends on your own sequencer, CRM or
+sources, so the repo does not ship them.
 
 | Job | What it does |
 |---|---|
@@ -52,10 +61,11 @@ sequencer, your CRM and your sources:
 
 1. Read the health alerts. No alert means every job wrote its heartbeat.
 2. Read the last engine summary line: queue size, kept leads, exclusion hits by layer, spend today.
-3. Read new replies. Classify each one. Answer interested replies the same day. Add "remove me" replies to
+3. Read new replies and sort each one. Answer interested replies the same day. Add "remove me" replies to
    suppression at once (doc 08).
-4. Check bounces per campaign. Above 2%: pause the campaign, re-verify its waiting leads, find the source.
-5. Check the leads waiting per campaign: at least 3 days of sends ready.
+4. Check bounces per campaign. If bounces pass 2%, pause the campaign, re-verify its waiting leads and find the
+   source.
+5. Check the leads waiting per campaign. Keep at least 3 days of sends ready.
 
 ## Weekly routine (about 1 hour, Monday)
 
@@ -72,7 +82,7 @@ sequencer, your CRM and your sources:
 
 1. Re-read vendor pricing pages; update doc 10 with the read date.
 2. Compute cost per verified lead and cost per meeting for the month.
-3. Run the retention job: delete prospect data past your retention period; keep the suppression list.
+3. Run the retention job. It deletes buyer data past your retention period and keeps the suppression list.
 4. Review the exclusion files with sales and leadership: new customers, partners, competitors.
 5. Rotate any key that appeared anywhere it should not. Review who holds access to the server and the sequencer.
 6. Run the coverage check for each live segment. Pick the next layer to add.

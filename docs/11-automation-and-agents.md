@@ -1,17 +1,23 @@
 # 11 Automation and agents
 
-Part 1 runs the engine every day as a cron service on a small Linux server, with caps, kill switches, dry runs
-and health alerts. Part 2 shows how Claude Code agents do the daily work around it, with a reviewer step before
-any spend or send.
+You get an engine that runs every day on its own and stops before it overspends. A server runs the jobs on a
+schedule with caps and alerts, and Claude Code agents do the daily work that needs judgement.
+
+In this doc:
+
+- [Part 1: the server](#part-1-the-server): install, schedule, kill switch, budget caps, alerts.
+- [Part 2: Claude Code agents](#part-2-claude-code-agents): roles and the reviewer step.
+- [A daily routine run by agents](#a-daily-routine-run-by-agents)
+- [Example prompts](#example-prompts)
 
 ## Part 1: the server
 
 ### What you need
 
-- A small Linux VPS: 1 vCPU and 1 to 2 GB of memory runs every job in this repo. One operator's homepage scan ran
+- A small Linux VPS. 1 vCPU and 1 to 2 GB of memory run every job in this repo. One operator's homepage scan read
   about 29 companies a minute on 1 CPU with 5 threads.
 - Python 3.10 or later. The reference code uses the standard library only.
-- Outbound HTTPS. Outbound port 25 is blocked at most cloud hosts, so use API verifiers.
+- Outbound HTTPS. Most cloud hosts block outbound port 25, so use API verifiers.
 - A non-root service user.
 
 ### Install
@@ -28,16 +34,16 @@ Edit `/opt/lead-engine/.env` with the keys you hold and `/opt/lead-engine/config
 
 ### Schedule: cron or systemd
 
-Cron is simpler and keeps the whole schedule in one file. `reference/deploy/crontab.example` holds every job with a
-lock (`flock -n`) so two runs never overlap, and its own log file.
+Use cron for the simplest setup: the whole schedule stays in one file. `reference/deploy/crontab.example` gives
+every job a lock (`flock -n`) and its own log file. The lock stops two runs of one job at the same time.
 
 ```bash
 sudo -u leadengine crontab /opt/lead-engine/deploy/crontab.example
 sudo -u leadengine crontab -l
 ```
 
-systemd gives you journald logs, hardening and catch-up after downtime. `reference/deploy/lead-engine.service` and
-`lead-engine.timer` run the engine every 4 hours.
+Use systemd for journald logs, hardening and catch-up runs after downtime. `reference/deploy/lead-engine.service`
+and `lead-engine.timer` run the engine every 4 hours.
 
 ```bash
 sudo cp /opt/lead-engine/deploy/lead-engine.{service,timer} /etc/systemd/system/
@@ -46,12 +52,12 @@ systemctl list-timers lead-engine.timer
 journalctl -u lead-engine.service --since today
 ```
 
-Keep the crontab or unit files in git. Treat the file in git as the source of truth, and check the live schedule
-against it daily (a drift check), because hand edits on the server get lost.
+Keep the crontab or unit files in git, and treat the git copy as the source of truth. Compare the live schedule
+with it daily (a drift check). Hand edits on the server get lost.
 
 ### Logs
 
-Each job appends to `logs/<job>.log`. Rotate them weekly:
+Each job adds lines to `logs/<job>.log`. Rotate the logs weekly with this logrotate block.
 
 ```
 /opt/lead-engine/logs/*.log {
@@ -64,8 +70,8 @@ Each job appends to `logs/<job>.log`. Rotate them weekly:
 }
 ```
 
-Every engine run prints one summary line with counts per step (queue, exclusions by reason, fit, people, waterfall
-step results, verifier results, budget). Read that line to find leaks.
+Read the summary line of each engine run to find leaks. The line gives counts per step: queue, exclusions by
+reason, fit, people, waterfall step results, verifier results and budget.
 
 ### The kill switch
 
@@ -75,13 +81,13 @@ touch /opt/lead-engine/data/all.off             # stops every job
 rm /opt/lead-engine/data/lead_engine.off        # resume
 ```
 
-Each job checks its own off file and `all.off` at start. Per-route off files (for example
-`data/icypeas_first_name.off`) let you stop one paid route and keep the rest. The health check alerts when an off
-file has been on for more than 24 hours.
+Each job reads its own off file and `all.off` when it starts. To stop one paid route and keep the rest, use a
+per-route off file (for example `data/icypeas_first_name.off`). The health check sends an alert when an off file
+stays on for more than 24 hours.
 
 ### Budget caps
 
-Three layers in `config.json`:
+Set three layers of caps in `config.json`.
 
 | Cap | Example | What it stops |
 |---|---|---|
@@ -91,55 +97,58 @@ Three layers in `config.json`:
 
 Rules:
 
-1. Price each call at its worst case before it runs (for a per-record vendor, `max_records`). Refuse the call when
-   it would pass a cap.
-2. Count every returned row after the call.
-3. Set the daily cap of a paid route from its free or trial credit first. Raise it only after a pilot shows yield.
-4. Pace a job to its tightest cap. If one vendor allows 10 calls a day and a third of rows stop before that step,
-   queue about 15 rows a day. A row that misses its paid step because the cap was used up has lost its one try.
+1. Price each call at its worst case before it runs (for a per-record vendor, `max_records`).
+2. Refuse the call when it would pass a cap.
+3. Count every returned row after the call.
+4. Set the first daily cap of a paid route from its free or trial credit. Raise it only after a pilot shows yield.
+5. Pace each job to its tightest cap. A row that misses its paid step at a full cap loses its one try.
+
+Example of pacing: one vendor allows 10 calls a day, and a third of rows stop before that step. Queue about 15
+rows a day.
 
 ### Dry runs
 
-Every job has `--dry-run`. A dry run makes no paid call, no verifier call and no upload, and writes no state. It
-prints what it would do. Run a dry run after every deploy and every config change, then a live run with a small
-`--max`.
+Run a dry run after every deploy and every config change, then a live run with a small `--max`. Every job has
+`--dry-run`. A dry run prints what the job would do. It makes no paid call, no verifier call and no upload, and
+writes no state.
 
 ### Health alerts
 
-`reference/deploy/health_check.py` runs every 30 minutes and once a day with `--daily`. It sends one line to
-Telegram or Slack when:
+`reference/deploy/health_check.py` sends one line to Telegram or Slack when a job or a budget goes wrong. It runs
+every 30 minutes, and once a day with `--daily`. It sends an alert when:
 
-- a job's heartbeat is older than its window (it stopped, or fails before the end);
-- an off file has been on for more than 24 hours;
+- a job's heartbeat is older than its window (the job stopped, or fails before the end);
+- an off file stays on for more than 24 hours;
 - "Traceback" or HTTP 4xx and 5xx counts rose in a log since yesterday (a silent failure);
 - the month's spend passed 80% of the cap;
 - the MillionVerifier balance fell under a floor.
 
-Alerts carry job names and counts. No names, no addresses, no keys.
+Alerts carry job names and counts only. They carry no names of people, no email addresses and no keys.
 
 ### Deploys
 
 1. Deploy only committed code from your main branch.
-2. Run the tests on the server before the new files go live; refuse the deploy if they fail.
-3. Run a dry run of each changed job.
-4. Install the crontab from git, then run the drift check.
+2. Run the tests on the server before the new files go live.
+3. Stop the deploy if a test fails.
+4. Run a dry run of each changed job.
+5. Install the crontab from git, then run the drift check.
 
 ### Operating tips from live runs
 
-- A long job started over SSH dies when the connection drops (about 60 seconds of silence in one setup). Start it
-  detached: `(setsid nohup python3 job.py run > logs/job.out 2>&1 < /dev/null &)`.
-- `pkill -f "job.py"` inside `ssh host '...'` also kills that SSH shell, because its own command line holds the
-  name. Write the pattern as `"[j]ob.py"`.
-- Two writers on one state file lose updates. Use a lock for every job that writes a shared store, and keep a
-  scheduled run later than any long first run.
-- An empty model answer is an error. Retry, then raise. Never read it as "no".
-- Some feeds block data-centre IP ranges. Test every source from the server, not your laptop.
+- Start a long job detached: `(setsid nohup python3 job.py run > logs/job.out 2>&1 < /dev/null &)`. A job started
+  over SSH dies when the connection drops (about 60 seconds of silence in one setup).
+- Write a `pkill` pattern as `"[j]ob.py"`. Inside `ssh host '...'`, `pkill -f "job.py"` also kills that SSH shell,
+  because the shell's own command line holds the name.
+- Give a lock to every job that writes a shared store. Two writers on one state file lose updates. Schedule the
+  next run later than any long first run.
+- Treat an empty model answer as an error. Retry, then raise. Never read it as "no".
+- Test every source from the server. Some feeds block data-centre IP ranges, so a test from your laptop can pass.
 
 ## Part 2: Claude Code agents
 
-The cron jobs move data. Agents do the work that needs judgement: research, list builds, copy, vendor tests,
-reviews and the weekly decisions. Use one orchestrator session, one task per subagent, and a reviewer before
-anything that spends money or sends email.
+Agents do the work that needs judgement, and the cron jobs move the data. The agent work is research, list
+builds, copy, vendor tests, reviews and the weekly decisions. Use one orchestrator session and one task per
+subagent. Put a reviewer before anything that spends money or sends email.
 
 ### Roles
 
@@ -154,15 +163,15 @@ anything that spends money or sends email.
 
 ### Why subagents
 
-- Vendor answers and register files are large. A subagent reads them, writes JSON to disk and returns counts, so the
-  orchestrator's context stays small.
+- A subagent keeps the orchestrator's context small. It reads the large vendor answers and register files, writes
+  JSON to disk and returns counts.
 - A subagent with one task and a written brief is easier to check than one long session.
-- A reviewer that did not do the work can catch what the builder missed.
+- A reviewer that did not do the work can find what the builder missed.
 
 ### The reviewer step
 
-Nothing spends or sends until a reviewer passes it. Give the reviewer the artefact and the rules. Leave your own
-conclusion out of the brief.
+A reviewer passes each spend and each send before it happens. Give the reviewer the artefact and the rules.
+Leave your own conclusion out of the brief.
 
 | Before | The reviewer checks | Pass when |
 |---|---|---|
@@ -174,38 +183,38 @@ conclusion out of the brief.
 
 ### A daily routine run by agents
 
-1. Morning (orchestrator): run `python3 lead_engine.py status` and `python3 deploy/health_check.py --daily
-   --dry-run` on the server; read the last engine summary lines. Report counts and any alert in five lines.
-2. If a source shows zero rows for two days, assign a research subagent to find out why (file moved, block, format
-   change).
-3. If the queue is short, assign a build subagent to run the next layer in the coverage plan (doc 03) as a dry run.
-4. Reply triage: an agent classifies new replies (interested, not now, wrong person, objection, out of office,
-   remove me), drafts answers for interested ones, and alerts the person within minutes. Remove-me replies go to
-   suppression at once. The person sends or approves each answer.
-5. End of day: one log line with counts (companies checked, leads kept, spend), committed to the build folder.
+1. Morning (orchestrator): on the server, run `python3 lead_engine.py status` and `python3 deploy/health_check.py
+   --daily --dry-run`. Read the last engine summary lines. Report counts and any alert in five lines.
+2. Source check: a source with zero rows for two days gets a research subagent. It finds the cause (file moved,
+   block, format change).
+3. Queue check: a short queue gets a build subagent. It runs the next layer in the coverage plan (doc 03) as a
+   dry run.
+4. Reply triage: an agent sorts new replies into interested, not now, wrong person, objection, out of office and
+   remove me. It drafts answers to interested replies and alerts the person within minutes. Remove-me replies go
+   to suppression at once. The person sends or approves each answer.
+5. End of day: commit one log line with counts (companies checked, leads kept, spend) to the build folder.
 
 ### Weekly and monthly agent work
 
-- Monday: run the targeting review (`skills/targeting-review`). The agent recommends; the person changes allocation.
-- Weekly: vendor balance check; re-verify waiting leads older than 14 days; second-pass report.
-- Monthly: re-read vendor pricing pages and update `docs/10-pricing.md`; retention delete job; exclusion list
-  review.
+- Monday: run the targeting review (`skills/targeting-review`). The agent recommends a change, and the person
+  changes the allocation.
+- Weekly: check vendor balances, re-verify waiting leads older than 14 days, and write the second-pass report.
+- Monthly: read the vendor pricing pages again and update `docs/10-pricing.md`. Run the retention delete job and
+  review the exclusion lists.
 
 ### Running agents on a schedule
 
-Two options:
+A scheduled agent prepares a decision and stops. It can write a cost table, a draft campaign or a review. It
+never completes a purchase, a send or a delete. Pick one of two setups:
 
-- Claude Code scheduled tasks or a cron line that runs Claude Code in non-interactive mode (`claude -p "<prompt>"`)
-  with a restricted tool set. Give the scheduled agent read and dry-run commands only.
+- Run Claude Code scheduled tasks, or a cron line that runs Claude Code in non-interactive mode
+  (`claude -p "<prompt>"`) with a restricted tool set. Give the scheduled agent read and dry-run commands only.
 - Keep agents interactive and let cron do all unattended work. Agents read the results when a person starts a
   session.
 
-Either way, the scheduled agent can prepare a decision (a cost table, a drafted campaign, a review) and stop. It
-never completes a purchase, a send or a delete.
-
 ### A project CLAUDE.md for the engine
 
-Put rules like these in the engine repo's `CLAUDE.md`, written as behaviour:
+Put rules like these in the engine repo's `CLAUDE.md`. Write each rule as a behaviour.
 
 ```markdown
 ## Lead engine rules
