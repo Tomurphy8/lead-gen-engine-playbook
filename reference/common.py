@@ -10,6 +10,7 @@
 """
 import datetime as dt
 import hashlib
+import http.client as httpclient
 import ipaddress
 import json
 import os
@@ -151,19 +152,38 @@ class _CheckedRedirect(urllib.request.HTTPRedirectHandler):
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
+class _PublicHTTPSConnection(httpclient.HTTPSConnection):
+    """Checks the address the socket actually connected to, so a DNS answer that changes between the
+    public_host() check and the connection (DNS rebinding) cannot reach a private address. The check runs
+    before any request bytes are sent."""
+
+    def connect(self):
+        super().connect()
+        peer = self.sock.getpeername()[0]
+        if not ipaddress.ip_address(peer.split("%")[0]).is_global:
+            self.close()
+            raise OSError(f"connected to non-public address {peer}; refused")
+
+
+class _PublicHTTPSHandler(urllib.request.HTTPSHandler):
+    def https_open(self, req):
+        return self.do_open(_PublicHTTPSConnection, req, context=self._context)
+
+
 def fetch_public_page(domain, timeout=10, max_bytes=200_000):
     """GET https://<domain>/ from a prospect list. Domains come from third-party data, so refuse private,
     loopback, link-local and reserved targets, and re-check every redirect. Returns text, or raises HttpError."""
     if not public_host(domain):
         raise HttpError(0, "not a public host")
-    opener = urllib.request.build_opener(_CheckedRedirect)
+    # No proxy handler: a proxy would hide the real peer address from the check.
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), _PublicHTTPSHandler, _CheckedRedirect)
     req = urllib.request.Request(f"https://{domain.strip().lower().rstrip('.')}/", headers={"User-Agent": USER_AGENT})
     try:
         with opener.open(req, timeout=timeout) as r:
             return r.read(max_bytes).decode("utf-8", "replace")
     except urllib.error.HTTPError as e:
         raise HttpError(e.code, "")
-    except (urllib.error.URLError, TimeoutError, ValueError) as e:
+    except (urllib.error.URLError, TimeoutError, ValueError, OSError) as e:
         raise HttpError(0, str(e))
 
 
